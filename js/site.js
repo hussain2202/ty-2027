@@ -392,19 +392,45 @@
     showSwipeHint();
   }
   /* زرار واحد للصوت بس: بيشغّل الأغنية، وبعدها بيبقى وقفي — مش بيفتح صور ولا بيعمل سكرول */
-  $('#voiceNext').addEventListener('click', function () {
-    var b = this;
-    if (musicBtn.classList.contains('is-on')) {
+  var lastToggle = 0;
+  function toggleAudio(b) {
+    var now = Date.now();
+    if (now - lastToggle < 400) return;      /* لمسة واحدة = تبديل واحد */
+    lastToggle = now;
+    var on = musicBtn.classList.contains('is-on');
+    var reallyPlaying = on && audioEl && !audioEl.paused;
+    if (reallyPlaying) {
       stopMusic();
       b.textContent = 'كملي';
       return;
     }
+    if (on) { try { stopMusic(); } catch (e) {} }
     if (vEl && !vEl.paused) { try { vEl.pause(); } catch (e) {} }
     songIdx = 0;
     if (audioEl) { try { audioEl.currentTime = 0; } catch (e) {} }
     startMusic();
     b.textContent = 'وقفي';
-  });
+    /* الآيفون بيرفض أول play() أحيانًا: نحاول تاني بعد لحظة، ولو فشل نرجّع الزرار زي ما كان */
+    setTimeout(function () {
+      if (audioEl && audioEl.paused) {
+        audioEl.play().then(function () {}).catch(function () {
+          if (!musicBtn.classList.contains('is-on')) return;
+          stopMusic();
+          b.textContent = 'كملي';
+        });
+      }
+    }, 150);
+  }
+  (function () {
+    var b = $('#voiceNext');
+    if (!b) return;
+    b.addEventListener('click', function () { toggleAudio(b); });
+    /* احتياطي: لو اللمسة على iOS ما عملتش click */
+    b.addEventListener('touchend', function (e) {
+      e.preventDefault();
+      toggleAudio(b);
+    }, { passive: false });
+  })();
 
   /* ── reveal on scroll ── */
   var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (es) {
@@ -1055,6 +1081,7 @@
     if (!audioEl) {
       audioEl = new Audio();
       audioEl.preload = 'auto';
+      audioEl.setAttribute('playsinline', '');
       audioEl.addEventListener('ended', function () {
         songIdx = (songIdx + 1) % songList.length;
         audioEl.src = songList[songIdx].f;
