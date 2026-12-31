@@ -253,7 +253,7 @@
 
   /* ── voice note ── */
   var wave = $('#wave'), vPlay = $('#vPlay'), vTime = $('#vTime'),
-      vBar = $('#vBar'), vEl = null, vPlaying = false, vDone = false, vDur = 0;
+      vBar = $('#vBar'), vEl = null, vPlaying = false, vDone = false, vDur = 0, voiceMode = false;
 
   (function buildWave() {
     if (!wave) return;
@@ -295,15 +295,19 @@
       vPlay.style.opacity = '.45';
       return;
     }
-    vEl = new Audio(CFG.voice);
-    vEl.preload = 'metadata';
-    vEl.addEventListener('loadedmetadata', function () { vDur = vEl.duration || 0; vTime.textContent = fmt(vDur); });
+    /* نفس عنصر الصوت اللي اتفتح بلمسة المستخدم — الأغاني بتكمل عليه */
+    vEl = audioEl || new Audio();
+    voiceMode = true;
+    vEl.preload = 'auto';
+    try { if (vEl.getAttribute('src') !== absUrl(CFG.voice)) { vEl.src = absUrl(CFG.voice); vEl.load(); } } catch (e) {}
+    vEl.addEventListener('loadedmetadata', function () { if (!voiceMode) return; vDur = vEl.duration || 0; vTime.textContent = fmt(vDur); });
     vEl.addEventListener('timeupdate', function () {
+      if (!voiceMode) return;
       var d = vEl.duration || vDur || 1;
       vBar.style.width = Math.min(100, (vEl.currentTime / d) * 100).toFixed(1) + '%';
       vTime.textContent = fmt(vEl.currentTime);
     });
-    vEl.addEventListener('ended', finishVoice);
+    vEl.addEventListener('ended', function () { if (voiceMode) finishVoice(); });
     /* لو الصوت مش راضي يحمّل، الصفحة تكمّل عادي — الزرار لازم يظهر */
     vEl.addEventListener('error', function () {
       var cur = vEl.getAttribute('src') || '';
@@ -318,8 +322,8 @@
     });
     vEl.addEventListener('stalled', function () { setTimeout(function () { if (!vPlaying) finishVoice(); }, 4000); });
     setTimeout(function () { if (!vPlaying && (!vEl || vEl.readyState === 0)) finishVoice(); }, 5000);
-    vEl.addEventListener('pause', function () { vPlaying = false; paintVoice(); });
-    vEl.addEventListener('play', function () { vPlaying = true; paintVoice(); });
+    vEl.addEventListener('pause', function () { if (!voiceMode) return; vPlaying = false; paintVoice(); });
+    vEl.addEventListener('play', function () { if (!voiceMode) return; vPlaying = true; paintVoice(); });
     playVoice();
     voiceWatch();
   }
@@ -1088,26 +1092,34 @@
       audioEl.preload = 'auto';
       audioEl.setAttribute('playsinline', '');
       audioEl.addEventListener('ended', function () {
+        if (voiceMode) return;
         songIdx = (songIdx + 1) % songList.length;
+        audioEl.__triedMp3 = false;
         audioEl.src = absUrl(songList[songIdx].f);
         audioEl.play().catch(function () {});
       });
     }
+    voiceMode = false;
     var want = absUrl(songList[songIdx].f);
-    if (audioEl.getAttribute('src') !== want) { audioEl.src = want; try { audioEl.load(); } catch (e) {} }
+    if (audioEl.getAttribute('src') !== want) { audioEl.__triedMp3 = false; audioEl.src = want; try { audioEl.load(); } catch (e) {} }
     audioEl.play().catch(function () {});
     return true;
   }
   /* الزرار بيعكس حالة الصوت الحقيقية — مش حالة متخزنة */
   var IN_APP = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|TikTok|musical_ly|Line\/|Twitter/i.test(navigator.userAgent || '');
   /* المسار المطلق — جوه متصفح التطبيقات المسار النسبي ساعات بيتحل غلط */
+  var BUILD = 'v20261231a';
   function absUrl(u) {
-    try { return new URL(u, location.href).href; } catch (e) { return u; }
+    var out;
+    try { out = new URL(u, location.href).href; } catch (e) { out = u; }
+    /* بصمة النسخة على ملفات الصوت — عشان الويب فيو ما يفضلش يقرأ نسخة قديمة */
+    if (/\/audio\//.test(out) && out.indexOf('?') < 0) out += '?v=' + BUILD;
+    return out;
   }
   /* النسخة الاحتياطية mp3 — لو الآيفون رفض m4a */
   function altAudio(u) { return /\.m4a(\?|$)/i.test(u) ? u.replace(/\.m4a(\?|$)/i, '.mp3') : u; }
   function syncMusicUI() {
-    var on = !!(audioEl && !audioEl.paused);
+    var on = !voiceMode && !!(audioEl && !audioEl.paused);
     var fb = $('#audioFallback');
     if (on && fb && fb.__auto && !fb.hidden) { fb.hidden = true; }
     if (on) {
@@ -1156,7 +1168,9 @@
       audioEl.preload = 'auto';
       audioEl.setAttribute('playsinline', '');
       audioEl.addEventListener('ended', function () {
+        if (voiceMode) return;
         songIdx = (songIdx + 1) % songList.length;
+        audioEl.__triedMp3 = false;
         audioEl.src = absUrl(songList[songIdx].f);
         audioEl.play().catch(function () {});
       });
@@ -1197,7 +1211,14 @@
     if (!src) return;
     var a = document.createElement('audio');
     a.controls = true; a.preload = 'auto'; a.setAttribute('playsinline', '');
-    a.src = absUrl(src);
+    var s1 = document.createElement('source');
+    s1.src = absUrl(src); s1.type = /\.m4a(\?|$)/i.test(src) ? 'audio/mp4' : 'audio/mpeg';
+    a.appendChild(s1);
+    if (/\.m4a(\?|$)/i.test(src)) {
+      var s2 = document.createElement('source');
+      s2.src = absUrl(altAudio(src)); s2.type = 'audio/mpeg';
+      a.appendChild(s2);
+    }
     a.addEventListener('error', function () {
       var cur = a.getAttribute('src') || '';
       if (/\.m4a(\?|$)/i.test(cur) && !a.__triedMp3) {
