@@ -100,14 +100,19 @@ window.TIYAN_CONFIG = {
   "contentV": 5,
   "songs": [
     {
-      "f": "audio/sound.m4a",
-      "title": "الصوت من اللينك",
-      "artist": "الصوت الأصلي"
+      "f": "audio/link-f.m4a",
+      "title": "من فيديو ٢٠٢٦ بتبدأ",
+      "artist": "اللينك اللي بعته"
+    },
+    {
+      "f": "audio/link-g.m4a",
+      "title": "من فيديو سنة جديدة مع حبيبتي",
+      "artist": "اللينك اللي بعته"
     },
     {
       "f": "audio/track.m4a",
       "title": "الأغنية كاملة",
-      "artist": "من الملف اللي بعته"
+      "artist": "الملف اللي بعته"
     }
   ],
   "msg": [
