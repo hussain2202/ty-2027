@@ -7,7 +7,7 @@ window.TIYAN_CONFIG = {
   "whatsapp": "201100984141",
   "replyMsg": "رد على موقع راس السنة",
   "endpoint": "https://script.google.com/macros/s/AKfycbzMLpfkc6GxxVZAjxaWsiCMbNFLHr45kRDWqD6zYNAs3y4jsAixK6_vHzNQCEf78tyXlg/exec",
-  "hero": "سنة عدت وأنا لسه بفتكر أول مرة شوفتك فيها. ٢٠٢٦ كانت أحلى سنة في عمري، مش عشان حصل فيها حاجة كبيرة، عشان انتي كنتي فيها. يارب ٢٠٢٧ تكون أهدى وأحلى، وأنا جنبك.",
+  "hero": "يمكن مبقلناش كتير مع بعض، بس أنا بحبك أوي ومش عارف ازاي حبيتك كدا. أنا معاكي وفخرك. كل سنة وانتي حبيبتي ومراتي، وربنا يخليكي ليا يارب وميحرمكيش مني.",
   "photos": [
     {
       "f": "img/d/ef360575cf1fde6402ee0f7c.bin",
