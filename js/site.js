@@ -361,17 +361,15 @@
     wave.classList.remove('is-playing');
     vBar.style.width = '100%';
     if (slHint) { slHint.textContent = ''; slHint.classList.remove('is-done-line'); }
-    var gb = $('#voiceNext');
-    if (gb) { gb.hidden = false; gb.classList.add('step-in'); gb.textContent = 'كملي'; }
     try { revealEverything(); } catch (e) {}
     /* الأغنية تبدأ لوحدها بعد الفويس نوت — من غير ما تدوسي حاجة */
     try { startMusic(); } catch (e) {}
-    /* لو المتصفح رفض التشغيل التلقائي، الزرار («كملي») و/أو مشغّل المتصفح هو الطريق اليدوي */
+    /* لو الصوت فشل بجد (المتصفح رفض يشغّل لوحده) بنوري مشغّل المتصفح — مفيش زرار تاني */
     setTimeout(function () {
       var playing = !!(audioEl && !audioEl.paused && !audioEl.ended);
       if (!playing) {
         try { syncMusicUI(); } catch (e) {}
-        if (IN_APP) { try { showAudioFallback(); } catch (e) {} }
+        try { showAudioFallback(); } catch (e) {}
       }
     }, 1200);
     setTimeout(function () { var k = $('#hrow'); if (k) k.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250);
@@ -385,6 +383,7 @@
       if (el && el.hidden) { el.hidden = false; el.classList.add('step-in'); }
     });
     try { if (albumEl && !albumEl.children.length) paintAlbum(); } catch (e) {}
+    if (musicBtn) { musicBtn.hidden = false; }
     var f = $('.foot');
     if (f && f.hidden) { f.hidden = false; f.classList.add('step-in'); }
     revealTail();
@@ -430,54 +429,6 @@
     window.scrollTo(0, 0);
     showSwipeHint();
   }
-  /* زرار واحد للصوت بس: بيشغّل الأغنية، وبعدها بيبقى وقفي — مش بيفتح صور ولا بيعمل سكرول */
-  var lastToggle = 0;
-  function toggleAudio(b) {
-    var now = Date.now();
-    if (now - lastToggle < 400) return;      /* لمسة واحدة = تبديل واحد */
-    lastToggle = now;
-    var on = musicBtn.classList.contains('is-on');
-    var reallyPlaying = on && audioEl && !audioEl.paused;
-    if (reallyPlaying) {
-      stopMusic();
-      b.textContent = 'كملي';
-      return;
-    }
-    if (on) { try { stopMusic(); } catch (e) {} }
-    if (vEl && !vEl.paused) { try { vEl.pause(); } catch (e) {} }
-    songIdx = 0;
-    if (audioEl) { try { audioEl.currentTime = 0; } catch (e) {} }
-    try { revealEverything(); } catch (e) {}
-    /* الأول نكمّل الصفحة للصور، وبعدين نحاول نشغّل الصوت */
-    var gr = $('#sGrid');
-    if (gr) setTimeout(function () { gr.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
-    startMusic();
-    b.textContent = 'وقفي';
-    /* الآيفون بيرفض أول play() أحيانًا: نحاول تاني بعد لحظة، ولو فشل نرجّع الزرار زي ما كان */
-    setTimeout(function () {
-      if (audioEl && audioEl.paused && !musicBtn.classList.contains('is-on')) showAudioFallback();
-    }, 900);
-    setTimeout(function () {
-      if (audioEl && audioEl.paused) {
-        audioEl.play().then(function () {}).catch(function () {
-          if (!musicBtn.classList.contains('is-on')) return;
-          stopMusic();
-          b.textContent = 'كملي';
-          showAudioFallback();
-        });
-      }
-    }, 150);
-  }
-  (function () {
-    var b = $('#voiceNext');
-    if (!b) return;
-    b.addEventListener('click', function () { toggleAudio(b); });
-    /* احتياطي: لو اللمسة على iOS ما عملتش click */
-    b.addEventListener('touchend', function (e) {
-      e.preventDefault();
-      toggleAudio(b);
-    }, { passive: false });
-  })();
 
   /* ── reveal on scroll ── */
   var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (es) {
@@ -1145,16 +1096,13 @@
   }
   function syncMusicUI() {
     var on = !!(audioEl && !audioEl.paused);
-    var b = $('#voiceNext');
     if (on) {
       musicBtn.classList.add('is-on');
       musicBtn.setAttribute('aria-pressed', 'true');
       musicBtn.hidden = false;
-      if (b && !b.hidden) b.textContent = 'وقفي';
     } else {
       musicBtn.classList.remove('is-on');
       musicBtn.setAttribute('aria-pressed', 'false');
-      if (b && !b.hidden) b.textContent = 'كملي';
     }
   }
   function hookAudio(a) {
@@ -1229,12 +1177,10 @@
       musicBtn.classList.add('is-on');
       musicBtn.setAttribute('aria-pressed', 'true');
       musicBtn.hidden = false;
-      var b = $('#voiceNext'); if (b) b.textContent = 'وقفي';
     });
     a.addEventListener('pause', function () {
       musicBtn.classList.remove('is-on');
       musicBtn.setAttribute('aria-pressed', 'false');
-      var b = $('#voiceNext'); if (b) b.textContent = 'كملي';
     });
     hookAudio(a);
     box.appendChild(a);
@@ -1243,27 +1189,23 @@
 
   function startMusic() {
     if (vEl && !vEl.paused) vEl.pause();
+    musicBtn.hidden = false;
     if (playSong()) {
-      /* الأغاني بتشتغل بالترتيب */
+      /* الأغاني بتشتغل بالترتيب، وحالة الأيقونة بتيجي من الصوت نفسه */
     } else {
       if (!padNode) padNode = pad();
       if (actx.state === 'suspended') actx.resume();
       padNode.master.gain.cancelScheduledValues(actx.currentTime);
       padNode.master.gain.setTargetAtTime(0.5, actx.currentTime, 0.8);
+      musicBtn.classList.add('is-on');
+      musicBtn.setAttribute('aria-pressed', 'true');
     }
-    musicBtn.classList.add('is-on');
-    musicBtn.setAttribute('aria-pressed', 'true');
-    musicBtn.hidden = false;
-    var vb = $('#voiceNext');
-    if (vb && !vb.hidden) vb.textContent = 'وقفي';
   }
   function stopMusic() {
     if (audioEl) audioEl.pause();
     if (padNode && actx) padNode.master.gain.setTargetAtTime(0, actx.currentTime, 0.4);
     musicBtn.classList.remove('is-on');
     musicBtn.setAttribute('aria-pressed', 'false');
-    var vb2 = $('#voiceNext');
-    if (vb2 && !vb2.hidden) vb2.textContent = 'كملي';
   }
   musicBtn.addEventListener('click', function () {
     if (musicBtn.classList.contains('is-on')) stopMusic(); else startMusic();
