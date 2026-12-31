@@ -242,6 +242,7 @@
       <input type="file" id="photoInput" accept="image/*" multiple hidden>
       <span>اختاري صور</span>
     </label>
+    <input type="file" id="photoSwap" accept="image/*" hidden>
     <div class="admin-grid" id="adminPhotos"></div>
     <button class="btn btn-ghost btn-sm" id="restorePhotos" type="button">رجّع صور الموقع الأصلية</button>
     <button class="btn btn-ghost btn-sm" id="clearPhotos" type="button">مسح كل الصور</button>
@@ -271,6 +272,17 @@
     <textarea id="heroInput" rows="4"></textarea>
     <button class="btn btn-primary btn-sm" id="saveHero" type="button">احفظ الترحيب</button>
     <p class="admin-ok" id="heroOk" hidden>اتحفظ ✓</p>
+
+    <hr class="admin-hr">
+    <p class="admin-note">قفل الصفحة: كلمة السر اللي بيتفتح بيها الموقع، أو تشيله خالص.</p>
+    <div class="vault-box" id="lockBox">
+      <label for="lockNew">كلمة سر جديدة</label>
+      <input type="password" id="lockNew" placeholder="اكتبي كلمة السر الجديدة" autocomplete="off">
+      <button class="btn btn-ghost btn-sm" id="lockSave" type="button">غيّر القفل</button>
+      <button class="btn btn-ghost btn-sm" id="lockOff" type="button">شيل القفل</button>
+      <button class="btn btn-ghost btn-sm" id="lockOn" type="button">رجّع القفل</button>
+      <p class="admin-file" id="lockState">القفل شغال</p>
+    </div>
   </div>
 
   <div class="pane" id="t-replies">

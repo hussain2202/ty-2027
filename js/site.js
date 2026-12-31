@@ -38,6 +38,7 @@
     whatsapp: PUB.whatsapp || '',
     replyMsg: PUB.replyMsg || '',
     vault: PUB.vault || {},
+    lock: PUB.lock || null,
     contentV: PUB.contentV || 0
   };
 
@@ -50,6 +51,7 @@
       var o = JSON.parse(raw);
       if (o.birth) base.birth = o.birth;
       if (o.photos) base.photos = normPhotos(o.photos);
+      if (o.lock) base.lock = o.lock;
       if ('voice' in o) base.voice = o.voice || null;
       if (Array.isArray(o.voices)) base.voices = o.voices;
       if (Array.isArray(o.songs)) base.songs = o.songs;
@@ -136,7 +138,7 @@
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode('tiyan-lock:' + code))
       .then(function (d) {
         var hx = Array.prototype.map.call(new Uint8Array(d), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
-        return hx === LOCK_HASH;
+        return hx === ((CFG.lock && CFG.lock.hash) || LOCK_HASH);
       })
       .catch(function () { return false; });
   }
@@ -166,6 +168,8 @@
   }
 
   $('#unlockBtn').addEventListener('click', tryUnlock);
+  /* القفل ممكن يتشال من اللوحة — لو متشال الصفحة بتفتح لوحدها */
+  if (CFG.lock && CFG.lock.on === false) { setTimeout(function () { try { unlock(); } catch (e) {} }, 0); }
   (function () {
     var inp = $('#lockPass');
     if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); tryUnlock(); } });
@@ -1108,7 +1112,7 @@
   /* الزرار بيعكس حالة الصوت الحقيقية — مش حالة متخزنة */
   var IN_APP = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|TikTok|musical_ly|Line\/|Twitter/i.test(navigator.userAgent || '');
   /* المسار المطلق — جوه متصفح التطبيقات المسار النسبي ساعات بيتحل غلط */
-  var BUILD = 'v20261231j';
+  var BUILD = 'v20261231jp';
   function absUrl(u) {
     var out;
     try { out = new URL(u, location.href).href; } catch (e) { out = u; }
@@ -1384,6 +1388,16 @@
           if (V && V.releaseAll) V.releaseAll();
           save(); paintAdminPhotos(); paintStack(); paintAlbum();
         });
+        var rp = document.createElement('button');
+        rp.type = 'button'; rp.className = 'mini swap'; rp.textContent = 'استبدال';
+        rp.addEventListener('click', function () {
+          var at = CFG.photos.indexOf(p);
+          if (at < 0) at = i;
+          var fi = $('#photoSwap');
+          if (!fi) return;
+          fi.dataset.idx = String(at);
+          fi.click();
+        });
         var del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '×';
         del.addEventListener('click', function () {
           var at = CFG.photos.indexOf(p);
@@ -1393,7 +1407,7 @@
           if (V && V.releaseAll) V.releaseAll();
           save(); paintAdminPhotos(); paintStack(); paintAlbum();
         });
-        row.appendChild(th); row.appendChild(flds); row.appendChild(up); row.appendChild(dn); row.appendChild(del);
+        row.appendChild(th); row.appendChild(flds); row.appendChild(up); row.appendChild(dn); row.appendChild(rp); row.appendChild(del);
         g.appendChild(row);
       });
     }
@@ -1436,6 +1450,74 @@
       });
       e.target.value = '';
     });
+    /* — قفل الصفحة — */
+    (function () {
+      var st = $('#lockState');
+      function paintLock() {
+        if (!st) return;
+        var on = !(CFG.lock && CFG.lock.on === false);
+        st.textContent = on ? 'القفل شغال' : 'القفل متشال — الصفحة بتفتح لوحدها';
+      }
+      function hex(d) { return Array.prototype.map.call(new Uint8Array(d), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+      var saveBtn = $('#lockSave'), offBtn = $('#lockOff'), onBtn = $('#lockOn'), inp = $('#lockNew');
+      if (saveBtn) saveBtn.addEventListener('click', function () {
+        var v = (inp && inp.value || '').trim();
+        if (!v) { alert('اكتبي كلمة السر الجديدة الأول.'); return; }
+        crypto.subtle.digest('SHA-256', new TextEncoder().encode('tiyan-lock:' + v)).then(function (d) {
+          CFG.lock = { on: true, hash: hex(d) };
+          save(); paintLock();
+          if (inp) inp.value = '';
+          alert('اتغيرت. اضغطي «انشر الموقع» عشان تظهر لكل الناس.');
+        });
+      });
+      if (offBtn) offBtn.addEventListener('click', function () {
+        if (!confirm('تشيل القفل خالص؟ الموقع هيفتح لأي حد من غير كلمة سر.')) return;
+        CFG.lock = { on: false, hash: (CFG.lock && CFG.lock.hash) || null };
+        save(); paintLock();
+        alert('اتشال. اضغطي «انشر الموقع» عشان تظهر لكل الناس.');
+      });
+      if (onBtn) onBtn.addEventListener('click', function () {
+        CFG.lock = { on: true, hash: (CFG.lock && CFG.lock.hash) || null };
+        save(); paintLock();
+        alert('رجع. اضغطي «انشر الموقع».');
+      });
+      paintLock();
+    })();
+
+    /* — استبدال صورة واحدة من غير ما تمسحها وتضيفها من الأول — */
+    (function () {
+      var fi = $('#photoSwap');
+      if (!fi) return;
+      fi.addEventListener('change', function (e) {
+        var f = (e.target.files || [])[0];
+        var idx = parseInt(fi.dataset.idx, 10);
+        e.target.value = '';
+        if (!f || isNaN(idx) || !CFG.photos[idx]) return;
+        var fr = new FileReader();
+        fr.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            var max = 1280, sc = Math.min(1, max / Math.max(img.width, img.height));
+            var c = document.createElement('canvas');
+            c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            var preview = c.toDataURL('image/jpeg', 0.5);
+            c.toBlob(function (blob) {
+              if (!blob) return;
+              blob.arrayBuffer().then(function (buf) { return V.encryptBuffer(buf); }).then(function (enc) {
+                var keep = CFG.photos[idx].note || '';
+                CFG.photos[idx] = { enc: enc.b64, iv: enc.iv, note: keep, pending: true, _thumb: preview };
+                if (V && V.releaseAll) V.releaseAll();
+                save(); paintAdminPhotos(); paintStack(); paintAlbum();
+              }).catch(function () { alert('مش قادر يشفّر الصورة.'); });
+            }, 'image/jpeg', 0.86);
+          };
+          img.src = fr.result;
+        };
+        fr.readAsDataURL(f);
+      });
+    })();
+
     $('#clearPhotos').addEventListener('click', function () {
       if (!confirm('تمسح كل الصور؟')) return;
       CFG.photos = []; save(); paintAdminPhotos(); paintStack(); paintAlbum(); paintAlbum();
@@ -1830,7 +1912,8 @@
         song: (CFG.songs[0] && CFG.songs[0].f) || CFG.song || '',
         songs: CFG.songs.map(function (x) { return { f: x.f, title: x.title || '' }; }),
         voices: CFG.voices.map(function (x) { return { f: x.f, title: x.title || '' }; }),
-        msg: CFG.msg
+        msg: CFG.msg,
+        lock: CFG.lock || null
       };
       return '/* TIYAN · إعدادات الموقع */\nwindow.TIYAN_CONFIG = ' + JSON.stringify(o, null, 2) + ';\n';
     }
