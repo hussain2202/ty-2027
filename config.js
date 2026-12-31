@@ -110,9 +110,14 @@ window.TIYAN_CONFIG = {
       "artist": "اللينك اللي بعته"
     },
     {
-      "f": "audio/track.m4a",
-      "title": "الأغنية كاملة",
-      "artist": "الملف اللي بعته"
+      "f": "audio/link-a.m4a",
+      "title": "من فيديو الأنيميشن",
+      "artist": "أول فيديو بعته"
+    },
+    {
+      "f": "audio/his-song.m4a",
+      "title": "الأغنية اللي بعتها",
+      "artist": "آخر حاجة"
     }
   ],
   "msg": [
