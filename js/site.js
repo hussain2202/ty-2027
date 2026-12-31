@@ -176,12 +176,10 @@
   var dragP = 0, dragDone = false, sActive = false, sStart = 0, sBase = 0, sSign = 1;
 
   function setDrag(p) {
-    /* الاسمين بقوا واحد — مفيش سلايد بيتحرك لوحده، السحب بقى تحريك الاتنين مع بعض */
-    dragP = 0;
+    dragP = Math.max(0, Math.min(1, p));
     if (!hrow) return;
-    heartMe.style.transform = 'none';
-    if (ecgPath) { ecgPath.setAttribute('d', ''); ecgPath.setAttribute('stroke-dasharray', '0 999'); }
-    return;
+    var track = hrow.clientWidth - 48;
+    heartMe.style.transform = 'translateX(' + (dragP * track) + 'px)';
     if (dragP < 0.02) {
       ecgPath.setAttribute('d', '');
       ecgPath.setAttribute('stroke-dasharray', '0 999');
@@ -200,6 +198,7 @@
   function completeDrag() {
     if (dragDone) return;
     dragDone = true;
+    setDrag(1);
     hrow.classList.add('is-done');
     if (slHint) { slHint.textContent = 'الرسالة الصوتية شغالة… اسمعيها للآخر'; slHint.classList.remove('is-done-line'); }
     setTimeout(openVoice, 700);
@@ -216,47 +215,35 @@
 
   var herName = hrow ? hrow.querySelector('.h.her') : null;
   if (heartMe && hrow) {
-    /* الاسمين بقوا حاجة واحدة: سحب أي اسم بيحرّك الاتنين مع بعض،
-       بنفس المسافة والزاوية بينهم، وبيفضلوا مكانهم بعد ما تسيب */
-    var pair = { x: 0, y: 0 };
-    var pairStart = null, dragMoved = 0;
-    var MAXX = 64, MAXY = 34;
-
-    function applyPair(x, y) {
-      pair.x = Math.max(-MAXX, Math.min(MAXX, x));
-      pair.y = Math.max(-MAXY, Math.min(MAXY, y));
-      hrow.style.transform = 'translate3d(' + pair.x.toFixed(1) + 'px,' + pair.y.toFixed(1) + 'px,0)';
-    }
+    /* السحب من أي اسم: الاسمين يقربوا من بعض، ولو وصلوا بيكمّل */
     function startDrag(e) {
-      sActive = true;
-      pairStart = { x: e.clientX, y: e.clientY, px: pair.x, py: pair.y };
-      dragMoved = 0;
+      if (dragDone) return;
+      var fromHer = herName && (e.target === herName || herName.contains(e.target));
+      sActive = true; sStart = e.clientX; sBase = dragP; sSign = fromHer ? -1 : 1;
       try { (e.currentTarget || heartMe).setPointerCapture(e.pointerId); } catch (err) {}
       e.preventDefault();
     }
     function moveDrag(e) {
-      if (!sActive || !pairStart) return;
-      var dx = e.clientX - pairStart.x, dy = e.clientY - pairStart.y;
-      dragMoved = Math.max(dragMoved, Math.abs(dx) + Math.abs(dy));
-      applyPair(pairStart.px + dx, pairStart.py + dy);
+      if (!sActive) return;
+      var track = Math.max(60, hrow.clientWidth - 48);
+      setDrag(sBase + (sSign * (e.clientX - sStart)) / track);
     }
     function endDrag() {
-      if (!sActive) return;
-      sActive = false; pairStart = null;
-      if (!dragDone && dragMoved > 34) completeDrag();
+      if (!sActive) return; sActive = false;
+      /* لو قربوا خالص بيكمّل، وإلا يرجعوا لبعض في مكانهم القريب */
+      if (dragP > 0.6) completeDrag(); else snapBack();
     }
-    [heartMe, herName].forEach(function (el) {
-      if (!el) return;
-      el.addEventListener('pointerdown', startDrag);
-      el.addEventListener('pointermove', moveDrag);
-      el.addEventListener('pointerup', endDrag);
-      el.addEventListener('pointercancel', endDrag);
-    });
+    heartMe.addEventListener('pointerdown', startDrag);
+    if (herName) herName.addEventListener('pointerdown', startDrag);
+    heartMe.addEventListener('pointermove', moveDrag);
+    if (herName) herName.addEventListener('pointermove', moveDrag);
+    heartMe.addEventListener('pointerup', endDrag);
+    if (herName) herName.addEventListener('pointerup', endDrag);
+    heartMe.addEventListener('pointercancel', endDrag);
+    if (herName) herName.addEventListener('pointercancel', endDrag);
     heartMe.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); applyPair(pair.x - 10, pair.y); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); applyPair(pair.x + 10, pair.y); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); applyPair(pair.x, pair.y - 10); }
-      else if (e.key === 'ArrowDown') { e.preventDefault(); applyPair(pair.x, pair.y + 10); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); setDrag(dragP + 0.15); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); setDrag(dragP - 0.15); }
       else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); completeDrag(); }
     });
     setDrag(0);
