@@ -311,6 +311,26 @@
     vEl.addEventListener('pause', function () { vPlaying = false; paintVoice(); });
     vEl.addEventListener('play', function () { vPlaying = true; paintVoice(); });
     playVoice();
+    voiceWatch();
+  }
+
+  /* حرس الفويس نوت: مش مستنيين أي إيفنت من عنصر الصوت — بنقيس الوقت بنفسنا */
+  function voiceWatch() {
+    var t0 = Date.now(), lastT = 0, lastMove = Date.now();
+    var iv = setInterval(function () {
+      if (vDone) { clearInterval(iv); return; }
+      var el = vEl;
+      if (!el) { if (Date.now() - t0 > 6000) { clearInterval(iv); finishVoice(); } return; }
+      var d = (el.duration && isFinite(el.duration)) ? el.duration : (vDur || 0);
+      var t = el.currentTime || 0;
+      if (el.ended || (d && t >= d - 0.25)) { clearInterval(iv); finishVoice(); return; }
+      if (t > lastT + 0.05) { lastT = t; lastMove = Date.now(); }
+      /* واقف مش بيتقدّم وهو المفروض شغّال */
+      if (vPlaying && Date.now() - lastMove > 3500) { clearInterval(iv); finishVoice(); return; }
+      /* سقف أمان: عمر الفويس + ١٢ ثانية، وبعدها الصفحة تكمّل لوحدها */
+      var cap = (d ? d * 1000 : 30000) + 12000;
+      if (Date.now() - t0 > cap) { clearInterval(iv); finishVoice(); return; }
+    }, 700);
   }
 
   function playVoice() {
@@ -344,8 +364,16 @@
     var gb = $('#voiceNext');
     if (gb) { gb.hidden = false; gb.classList.add('step-in'); gb.textContent = 'كملي'; }
     try { revealEverything(); } catch (e) {}
-    /* جوه متصفح التطبيقات (واتساب/انستجرام/تيك توك) بنوري مشغّل المتصفح نفسه على طول */
-    if (IN_APP) { try { showAudioFallback(); } catch (e) {} }
+    /* الأغنية تبدأ لوحدها بعد الفويس نوت — من غير ما تدوسي حاجة */
+    try { startMusic(); } catch (e) {}
+    /* لو المتصفح رفض التشغيل التلقائي، الزرار («كملي») و/أو مشغّل المتصفح هو الطريق اليدوي */
+    setTimeout(function () {
+      var playing = !!(audioEl && !audioEl.paused && !audioEl.ended);
+      if (!playing) {
+        try { syncMusicUI(); } catch (e) {}
+        if (IN_APP) { try { showAudioFallback(); } catch (e) {} }
+      }
+    }, 1200);
     setTimeout(function () { var k = $('#hrow'); if (k) k.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250);
   }
 
@@ -1156,6 +1184,26 @@
     try { audioEl.load(); } catch (e) {}
   }
   initAudio();
+
+  /* أول لمسة من المستخدم بتحضّر عنصر الأغنية — كده التشغيل التلقائي بعد الفويس مسموح */
+  var audioBlessed = false;
+  function blessAudio() {
+    if (audioBlessed || !audioEl) return;
+    audioBlessed = true;
+    try {
+      audioEl.muted = true;
+      var off = function () { try { audioEl.pause(); audioEl.currentTime = 0; } catch (e) {} audioEl.muted = false; };
+      var p = audioEl.play();
+      if (p && p.then) p.then(off).catch(function () { audioEl.muted = false; });
+      else off();
+    } catch (e) { try { audioEl.muted = false; } catch (e2) {} }
+  }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+    window.addEventListener(ev, function once() {
+      ['pointerdown', 'touchstart', 'keydown'].forEach(function (e2) { window.removeEventListener(e2, once, true); });
+      blessAudio();
+    }, { capture: true, passive: true });
+  });
 
   /* لو المتصفح رفض يشغّل الصوت، بنوريه زرار الصوت بتاع المتصفح نفسه */
   function showAudioFallback() {
