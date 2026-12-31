@@ -84,3 +84,18 @@
   letter-spacing:.34em;outline:none;padding:2px 0 0;direction:ltr;
 }
 .fld input::placeholder{letter-spacing:.2em;color:var(--ink-3)}
+
+/* سطر Hussain لما حسين يوصل لتيان */
+.hint.is-done-line {
+  font-size: 15px;
+  line-height: 1.85;
+  font-weight: 700;
+  color: #ffd9a0;
+  text-shadow: 0 0 18px rgba(255, 190, 120, .45);
+  margin-top: 10px;
+  animation: doneIn .6s ease both;
+}
+@keyframes doneIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}

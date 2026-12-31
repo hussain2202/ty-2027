@@ -128,6 +128,7 @@
     window.scrollTo(0, 0);
     setTimeout(function () { lock.style.display = 'none'; }, 900);
     revealAll();
+    showAll();
   }
 
   var LOCK_HASH = '3122b487b4abef93db269e8267e1f6e63e25c0d749ac32c33b20b12490d263e4';
@@ -201,7 +202,7 @@
     dragDone = true;
     setDrag(1);
     hrow.classList.add('is-done');
-    if (slHint) slHint.textContent = 'وصلتي…';
+    if (slHint) { slHint.textContent = 'الرسالة الصوتية شغالة… اسمعيها للآخر'; slHint.classList.remove('is-done-line'); }
     setTimeout(openVoice, 700);
   }
 
@@ -323,14 +324,19 @@
     if (vEl) vEl.pause();
     wave.classList.remove('is-playing');
     vBar.style.width = '100%';
+    if (slHint) {
+      slHint.textContent = 'كل سنة وانتي طيبة يا أغلى ما ليا… وكل سنة وانتي معايا';
+      slHint.classList.add('is-done-line');
+    }
     startMusic();
     revealShots();
   }
 
   function revealShots() {
     var al = $('#sAlbum');
-    if (al && al.hidden) { al.hidden = false; al.classList.add('step-in'); }
-    setTimeout(function () {
+    var wasHidden = !!(al && al.hidden);
+    if (wasHidden) { al.hidden = false; al.classList.add('step-in'); }
+    if (wasHidden) setTimeout(function () {
       if (al) al.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 200);
   }
@@ -350,6 +356,14 @@
   }, { threshold: 0.16 }) : null;
   function revealAll() {
     $$('.rv').forEach(function (el) { if (io) io.observe(el); else el.classList.add('in'); });
+  }
+
+  /* كل الأقسام ظاهرة من أول ما القفل يتفتح — السلايدر بقى للرسالة الصوتية بس */
+  function showAll() {
+    ['#sAlbum', '#sSince', '#sWish', '#sLetter', '.foot'].forEach(function (sel) {
+      var el = $(sel);
+      if (el && el.hidden) { el.hidden = false; el.classList.add('step-in'); }
+    });
   }
 
   /* ── wish box ── */
