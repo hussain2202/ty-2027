@@ -202,6 +202,8 @@
     hrow.classList.add('is-done');
     if (slHint) { slHint.textContent = 'الرسالة الصوتية شغالة… اسمعيها للآخر'; slHint.classList.remove('is-done-line'); }
     setTimeout(openVoice, 700);
+    /* كل الأقسام بتظهر مع السحب — مش مستنية الصوت خالص */
+    try { revealEverything(); } catch (e) {}
   }
 
   function snapBack() {
@@ -302,6 +304,10 @@
       vTime.textContent = fmt(vEl.currentTime);
     });
     vEl.addEventListener('ended', finishVoice);
+    /* لو الصوت مش راضي يحمّل، الصفحة تكمّل عادي — الزرار لازم يظهر */
+    vEl.addEventListener('error', finishVoice);
+    vEl.addEventListener('stalled', function () { setTimeout(function () { if (!vPlaying) finishVoice(); }, 4000); });
+    setTimeout(function () { if (!vPlaying && (!vEl || vEl.readyState === 0)) finishVoice(); }, 5000);
     vEl.addEventListener('pause', function () { vPlaying = false; paintVoice(); });
     vEl.addEventListener('play', function () { vPlaying = true; paintVoice(); });
     playVoice();
@@ -337,9 +343,23 @@
     if (slHint) { slHint.textContent = ''; slHint.classList.remove('is-done-line'); }
     var gb = $('#voiceNext');
     if (gb) { gb.hidden = false; gb.classList.add('step-in'); gb.textContent = 'كملي'; }
+    try { revealEverything(); } catch (e) {}
     /* جوه متصفح التطبيقات (واتساب/انستجرام/تيك توك) بنوري مشغّل المتصفح نفسه على طول */
     if (IN_APP) { try { showAudioFallback(); } catch (e) {} }
     setTimeout(function () { var k = $('#hrow'); if (k) k.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250);
+  }
+
+  /* كل الأقسام بعد الفويس تظهر مهما حصل للصوت — الصور والعداد والكلام مش مربوطين بالصوت */
+  function revealEverything() {
+    var ids = ['#sDots', '#sNewYear', '#sGrid', '#sWish', '#sLetter'];
+    ids.forEach(function (sel) {
+      var el = $(sel);
+      if (el && el.hidden) { el.hidden = false; el.classList.add('step-in'); }
+    });
+    try { paintAlbum(); } catch (e) {}
+    var f = $('.foot');
+    if (f && f.hidden) { f.hidden = false; f.classList.add('step-in'); }
+    revealTail();
   }
 
   function revealShots() {
@@ -399,6 +419,10 @@
     if (vEl && !vEl.paused) { try { vEl.pause(); } catch (e) {} }
     songIdx = 0;
     if (audioEl) { try { audioEl.currentTime = 0; } catch (e) {} }
+    try { revealEverything(); } catch (e) {}
+    /* الأول نكمّل الصفحة للصور، وبعدين نحاول نشغّل الصوت */
+    var gr = $('#sGrid');
+    if (gr) setTimeout(function () { gr.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
     startMusic();
     b.textContent = 'وقفي';
     /* الآيفون بيرفض أول play() أحيانًا: نحاول تاني بعد لحظة، ولو فشل نرجّع الزرار زي ما كان */
