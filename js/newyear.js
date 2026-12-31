@@ -25,7 +25,15 @@
   function tick() {
     var left = TARGET - Date.now();
     if (left <= 0) {
-      if (card) card.classList.add('is-done');
+      if (card) {
+        card.classList.add('is-done');
+        /* بعد ما السنة تبدأ: العنوان والوصف يتغيّروا — مفيش كلام عن «آخر ساعات السنة» */
+        var sw = card.querySelectorAll('[data-done]');
+        for (var q = 0; q < sw.length; q++) {
+          var dv = sw[q].getAttribute('data-done');
+          if (dv && sw[q].textContent !== dv) sw[q].textContent = dv;
+        }
+      }
       if (timer) { clearInterval(timer); timer = null; }
       return;
     }
