@@ -12,87 +12,87 @@ window.TIYAN_CONFIG = {
     {
       "f": "img/d/ef360575cf1fde6402ee0f7c.bin",
       "iv": "sRXnZ366JWlTl0gI",
-      "note": "البحر كان واسع، وانتي كنتي أحلى حاجة فيه. مستخبية ورا إيدك وضحكتك باينة من بعيد."
+      "note": ""
     },
     {
       "f": "img/d/f151b70ed6634871a6b75a14.bin",
       "iv": "FFw8TR0wtwVzKTeQ",
-      "note": "الصورة دي بحبها أكتر من اللازم… عينيكي فيها بتضحك قبل وشك."
+      "note": ""
     },
     {
       "f": "img/d/75871b236f6f63fbd5c357aa.bin",
       "iv": "JCLLZrWLfF06pX2q",
-      "note": "قعدة قهوة عادية، بس الضحكة دي خلت اليوم كله أحلى."
+      "note": ""
     },
     {
       "f": "img/d/d956eb54ee660005a3860d40.bin",
       "iv": "VkUf4dhelKqEfptI",
-      "note": "نفس القعدة ونفس الضحكة… وأنا مش عارف أصورك من غير ما أبتسم."
+      "note": ""
     },
     {
       "f": "img/d/23b5e4c21ab939195dcfd397.bin",
       "iv": "vuw8dE61+GFF2baI",
-      "note": "الوش ده… بعمله إيه؟ بضحك لوحدي كل مرة أشوفه."
+      "note": ""
     },
     {
       "f": "img/d/23e1b3eb875e40e50289c63f.bin",
       "iv": "FIMuStj3rz2wyAoQ",
-      "note": "جنينة وشمس وهدوء… وانتي واقفة كأن المكان اتعمل عشانك."
+      "note": ""
     },
     {
       "f": "img/d/3ffa7d8f42a5e4ff753d3701.bin",
       "iv": "YDDqwQ5826W91OiU",
-      "note": "ماشية قدامي، وأنا مبسوط إني شايفك وانتي رايحة فين."
+      "note": ""
     },
     {
       "f": "img/d/c6e3d20d29025b876bbf82b3.bin",
       "iv": "vtvqrt28nPxoySta",
-      "note": "بتبصي وراكي كده، وقلبي بيقف ثانية. كل مرة."
+      "note": ""
     },
     {
       "f": "img/d/8c5c852b8053f3f15efb0d0a.bin",
       "iv": "TL653EpBu6Dha3AM",
-      "note": "وانتي بتصوري نفسك في المراية، أنا كنت بصوّرك في دماغي."
+      "note": ""
     },
     {
       "f": "img/d/3acfc1ad6864b3f89dd0f71d.bin",
       "iv": "mcTzEeIpqBzeQxMz",
-      "note": "إشارة السلام دي… بحبها كل مرة، ومش عارف ليه."
+      "note": ""
     },
     {
       "f": "img/d/99a45cbabfa020bbf8947211.bin",
       "iv": "Gb6U3uORULP1Uk3n",
-      "note": "أبسط صورة عندك أحلى من أي صورة متعوب عليها."
+      "note": ""
     },
     {
       "f": "img/d/dc62b89d2c25413eaedfc9c5.bin",
       "iv": "GjtSonw+DmGqL7JO",
-      "note": "الوردي ده لونك بجد… مش أي حد يلبسه بيبقى كده."
+      "note": ""
     },
     {
       "f": "img/d/827446d926dcef2f7fd0ffbc.bin",
       "iv": "DeN21fQR0MaaWS7d",
-      "note": "قربتي من الكاميرا… وأنا قربت منك أكتر من كده."
+      "note": ""
     },
     {
       "f": "img/d/ffc6462c298e8ed4d314e125.bin",
       "iv": "eMwfsu7nY7dypvQp",
-      "note": "الليل والشوارع والنور… وكل حاجة بتبقى أحلى وانتي فيها."
+      "note": ""
     },
     {
       "f": "img/d/0699b5ef64e903975d2c98f6.bin",
       "iv": "3bazu8NSSMyKNAJn",
-      "note": "الصورة دي في الممر… وأنا واقف مستني أشوفك."
+      "note": ""
     },
     {
       "f": "img/d/f24d93250d46a548d376b9e5.bin",
       "iv": "1XXnxE74lqgfgZAe",
-      "note": "بين الشجر والزرع… انتي اللي مخلية المكان أحلى."
+      "note": ""
     },
     {
       "f": "img/d/90178c0f96fe5a5447992a38.bin",
       "iv": "2eceDIIFMVO71JXL",
-      "note": "آخر صورة في السنة… وأنا واقف بفكر فيكي وفي اللي جاي بينا."
+      "note": ""
     }
   ],
   "voice": "audio/voice.mp3",

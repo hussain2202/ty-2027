@@ -482,21 +482,27 @@
         front.appendChild(im);
         stackImgs[i] = im;
       }
-      var back = document.createElement('div'); back.className = 'face back';
-      var note = (item && item.note) ? item.note : 'الكلام لسه جاي… بس المكان محفوظ.';
-      back.innerHTML = '<span class="bk-mark">✦</span><p class="bk-txt">' + note.replace(/</g, '&lt;') + '</p>';
-      var hint = document.createElement('span'); hint.className = 'flip-hint';
-      hint.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-2M20 15A8 8 0 0 1 6 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
-      inner.appendChild(front); inner.appendChild(back);
-      card.appendChild(inner); card.appendChild(hint);
-      card.addEventListener('click', function () {
-        if (card.dataset.moved === '1') { card.dataset.moved = '0'; return; }
-        card.classList.toggle('is-flipped');
-      });
-      card.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.classList.toggle('is-flipped'); }
-      });
+      var note = (item && item.note) ? String(item.note).trim() : '';
+      inner.appendChild(front);
+      if (note) {
+        var back = document.createElement('div'); back.className = 'face back';
+        back.innerHTML = '<span class="bk-mark">✦</span><p class="bk-txt">' + note.replace(/</g, '&lt;') + '</p>';
+        var hint = document.createElement('span'); hint.className = 'flip-hint';
+        hint.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-2M20 15A8 8 0 0 1 6 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        inner.appendChild(back);
+        card.appendChild(hint);
+        card.addEventListener('click', function () {
+          if (card.dataset.moved === '1') { card.dataset.moved = '0'; return; }
+          card.classList.toggle('is-flipped');
+        });
+        card.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.classList.toggle('is-flipped'); }
+        });
+      } else {
+        card.removeAttribute('role'); card.removeAttribute('tabindex');
+        card.setAttribute('aria-label', 'صورة ' + (i + 1));
+      }
+      card.appendChild(inner);
       stack.appendChild(card);
 
       var d = document.createElement('i');
@@ -625,23 +631,28 @@
         else { im.classList.add('is-enc'); watchGrid(im, item, i); }
         front.appendChild(im);
       }
-      var back = document.createElement('div'); back.className = 'face back';
-      var note = (item && item.note) ? item.note : 'الكلام لسه جاي… بس المكان محفوظ.';
-      back.innerHTML = '<span class="bk-mark">✦</span><p class="bk-txt">' + note.replace(/</g, '&lt;') + '</p>';
-      var hint = document.createElement('span'); hint.className = 'flip-hint';
-      hint.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-2M20 15A8 8 0 0 1 6 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
-      inner.appendChild(front); inner.appendChild(back);
-      card.appendChild(inner); card.appendChild(hint);
-
-      function toggle() { card.classList.toggle('is-flipped'); }
-      card.addEventListener('click', function () {
-        if (card.dataset.moved === '1') { card.dataset.moved = '0'; return; }
-        toggle();
-      });
-      card.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
-      });
+      var note = (item && item.note) ? String(item.note).trim() : '';
+      inner.appendChild(front);
+      if (note) {
+        var back = document.createElement('div'); back.className = 'face back';
+        back.innerHTML = '<span class="bk-mark">✦</span><p class="bk-txt">' + note.replace(/</g, '&lt;') + '</p>';
+        var hint = document.createElement('span'); hint.className = 'flip-hint';
+        hint.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-2M20 15A8 8 0 0 1 6 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        inner.appendChild(back);
+        card.appendChild(hint);
+        function toggle() { card.classList.toggle('is-flipped'); }
+        card.addEventListener('click', function () {
+          if (card.dataset.moved === '1') { card.dataset.moved = '0'; return; }
+          toggle();
+        });
+        card.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+        });
+      } else {
+        card.removeAttribute('role'); card.removeAttribute('tabindex');
+        card.setAttribute('aria-label', 'صورة ' + (i + 1));
+      }
+      card.appendChild(inner);
 
       albumEl.appendChild(card);
     });
