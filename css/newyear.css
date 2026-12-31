@@ -138,3 +138,6 @@ body.no-scroll { overflow: hidden; }
   border-color: rgba(217,179,106,.55);
 }
 .main { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+
+/* شاشة الصور كاملة: النقط بس، من غير أسهم */
+.sec-shots .mnav { justify-content: center; }

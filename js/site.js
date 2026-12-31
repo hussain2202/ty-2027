@@ -556,8 +556,9 @@
     active = next;
     layout();
   }
-  $('#mnext').addEventListener('click', function () { go(1); });
-  $('#mprev').addEventListener('click', function () { go(-1); });
+  var mNextEl = $('#mnext'), mPrevEl = $('#mprev');
+  if (mNextEl) mNextEl.addEventListener('click', function () { go(1); });
+  if (mPrevEl) mPrevEl.addEventListener('click', function () { go(-1); });
 
   (function swipe() {
     if (!stack) return;
