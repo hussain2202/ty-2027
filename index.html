@@ -80,7 +80,7 @@
         </div>
         <div class="vprog" aria-hidden="true"><i id="vBar"></i></div>
         <p class="voice-empty" id="voiceEmpty" hidden>الفويس نوت لسه مكانه فاضي — أول ما يترفع من لوحة التحكم هيشتغل هنا لوحده.</p>
-        <button class="btn btn-primary btn-sm" id="voiceNext" type="button" hidden>كمّل</button>
+        <button class="btn btn-primary btn-sm" id="voiceNext" type="button" hidden>كملي</button>
             <button class="btn btn-ghost btn-sm" id="startMusicBtn" type="button" hidden>شغّلي الموسيقى</button>
       </div>
     </div>
@@ -128,6 +128,7 @@
     <div class="mnav">
       <div class="mpill" id="mdots" aria-hidden="true"></div>
     </div>
+    <p class="swipe-hint" id="swipeHint">اسحب</p>
   </section>
 
   <!-- 02b · album grid (كل الصور، عمودين متدرجين) -->
@@ -138,25 +139,6 @@
     </div>
     <div class="album" id="album"></div>
     <p class="album-hint" hidden></p>
-  </section>
-
-  <!-- 03 · days counter (3ASHIK style) -->
-  <section class="sec" id="sSince" hidden>
-    <div class="card since-card rv">
-      <h3 class="since-head">من يوم ما اتولدتي</h3>
-      <div class="datepill" id="sincePill">29 ديسمبر 2009</div>
-      <p class="pre-line">عدّى من عمرك</p>
-      <div class="bigdays" id="bigDays">0</div>
-      <p class="post-line">يوم</p>
-      <div class="boxes" id="counterBoxes">
-        <div class="bx"><b id="c-y">0</b><span>سنة</span></div>
-        <div class="bx"><b id="c-m">0</b><span>شهر</span></div>
-        <div class="bx"><b id="c-d">0</b><span>يوم</span></div>
-        <div class="bx"><b id="c-h">0</b><span>ساعة</span></div>
-        <div class="bx"><b id="c-i">0</b><span>دقيقة</span></div>
-        <div class="bx"><b id="c-s">0</b><span>ثانية</span></div>
-      </div>
-    </div>
   </section>
 
   <!-- 04 · wish box -->
@@ -199,6 +181,13 @@
       <p class="sec-sub">اكتبي اللي في نفسك، والرد بيوصله على طول.</p>
       <textarea id="replyText" rows="3" placeholder="اكتبي ردك هنا…"></textarea>
       <button class="btn btn-primary btn-sm" id="sendReply" type="button">ابعتي ردك</button>
+      <div class="reply-media">
+        <button class="btn btn-ghost btn-sm" id="recAudio" type="button">سجّلي صوتك</button>
+        <label class="btn btn-ghost btn-sm" for="vidPick">فيديو</label>
+        <input type="file" id="vidPick" accept="video/*" hidden>
+        <p class="rec-state" id="recState" hidden></p>
+        <div class="rec-preview" id="recPreview" hidden></div>
+      </div>
       <p class="reply-note" id="replyNote" role="status" aria-live="polite" hidden></p>
       <a class="wa-link" id="waReply" href="#" target="_blank" rel="noopener">أو ابعتيها على واتساب</a>
     </div>

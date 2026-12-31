@@ -68,9 +68,10 @@
 #envOv.opened .envelope{transform:translateY(-52px) scale(.88);opacity:.5;
   transition:transform .9s cubic-bezier(.3,.9,.3,1),opacity .9s}
 #envOv.opened .letter{max-height:92vh}
-.letter p{font-size:13px;line-height:2.0;min-height:0;max-height:none;height:auto;overflow:visible;padding:2px 6px;flex:0 0 auto}
+.letter p{font-size:15.5px;line-height:2.0;min-height:0;max-height:none;height:auto;overflow:visible;padding:2px 6px;flex:0 0 auto}
 #envOv.opened .letter{height:auto;overflow:visible}
-@media (max-width:420px){.letter{padding:18px 16px 16px}#envOv.opened .letter{max-height:88vh}.letter p{font-size:12.5px;line-height:1.95}}
+@media (max-width:420px){.letter{padding:18px 16px 16px}#envOv.opened .letter{max-height:88vh}.letter p{font-size:15px;line-height:1.95}}
+@media (max-width:360px){.letter p{font-size:14px;line-height:1.9}}
 
 /* ── لافتة العداد ── */
 .cd-card .eyebrow{letter-spacing:.18em;direction:ltr;unicode-bidi:isolate}
@@ -110,7 +111,9 @@ body.no-scroll { overflow: hidden; }
 .sec-shots.is-fs .stack { height: 100dvh; }
 
 /* المسافة بين حسين وتيان أقرب */
-.hrow { max-width: 230px; margin-left: auto; margin-right: auto; }
+.hrow { max-width: 128px; margin-left: auto; margin-right: auto; }
+.hrow .h.her { touch-action: none; cursor: grab; }
+.hrow .h.her:active { cursor: grabbing; }
 .hrow .h .lbl { font-size: 12px; }
 .hrow .h.me .dot svg { display: block; opacity: .95; }
 
@@ -141,3 +144,44 @@ body.no-scroll { overflow: hidden; }
 
 /* شاشة الصور كاملة: النقط بس، من غير أسهم */
 .sec-shots .mnav { justify-content: center; }
+
+/* الذكريات: الصورة كبيرة بس مش مالية الشاشة — فيه هامش حواليها */
+.sec-shots.is-fs { display: flex; align-items: center; justify-content: center; }
+.sec-shots.is-fs .stack {
+  position: relative; inset: auto; margin: 0 auto;
+  height: 72dvh; width: min(88vw, 480px);
+}
+.sec-shots.is-fs .stack .ph { border-radius: 18px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+.sec-shots.is-fs .stack .ph .face.front { border-radius: 18px; }
+.sec-shots.is-fs .stack .ph .face.front img { border-radius: 18px; }
+.sec-shots.is-fs .mnav { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; justify-content: center; }
+.sec-shots.is-fs #mdots { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%); }
+
+/* تلميح السحب في الذكريات */
+.swipe-hint {
+  position: fixed; left: 50%; bottom: calc(64px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  margin: 0; padding: 7px 16px; border-radius: 99px;
+  font-size: 12.5px; font-weight: 700; color: #F6E3C4;
+  background: rgba(20,3,10,.62); border: 1px solid rgba(217,179,106,.4);
+  backdrop-filter: blur(6px);
+  transition: opacity .5s ease, transform .5s ease;
+  animation: swipeNudge 2.2s ease-in-out infinite;
+  z-index: 90;
+}
+.swipe-hint.is-off { opacity: 0; transform: translateX(-50%) translateY(6px); }
+@keyframes swipeNudge {
+  0%,100% { transform: translateX(-50%) translateX(0); }
+  50%     { transform: translateX(-50%) translateX(-14px); }
+}
+
+/* رد بالصوت أو الفيديو */
+.reply-media { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.rec-state { width: 100%; margin: 2px 0 0; font-size: 12.5px; color: #F0D8A8; }
+.rec-preview { width: 100%; margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+.rec-preview audio, .rec-preview video { width: 100%; border-radius: 12px; background: #12030A; }
+.rec-preview video { max-height: 240px; }
+.reply-kind.k-audio { background: rgba(120,200,255,.16); color: #BFE6FF; border: 1px solid rgba(120,200,255,.4); }
+.reply-kind.k-video { background: rgba(190,150,255,.16); color: #DDC9FF; border: 1px solid rgba(190,150,255,.4); }
+.reply-player { width: 100%; margin: 6px 0 4px; border-radius: 12px; background: #12030A; }
+.reply-dl { margin-top: 2px; display: inline-block; text-decoration: none; }
