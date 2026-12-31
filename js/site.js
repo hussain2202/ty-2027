@@ -1109,7 +1109,13 @@
     if (!a || a.__hooked) return;
     a.__hooked = true;
     ['play', 'playing', 'pause', 'ended', 'stalled', 'error'].forEach(function (ev) {
-      a.addEventListener(ev, function () { setTimeout(syncMusicUI, 0); });
+      a.addEventListener(ev, function () {
+        setTimeout(syncMusicUI, 0);
+        /* الأغنية نفسها لو وقعت بعد ما بدأت: نوريه مشغّل المتصفح */
+        if (a === audioEl && (ev === 'error' || ev === 'stalled')) {
+          setTimeout(function () { if (audioEl && audioEl.paused) { try { showAudioFallback(); } catch (e) {} } }, 900);
+        }
+      });
     });
   }
 
