@@ -93,6 +93,41 @@ window.TIYAN_CONFIG = {
       "f": "img/d/90178c0f96fe5a5447992a38.bin",
       "iv": "2eceDIIFMVO71JXL",
       "note": "ربنا يخليكي ليا، ويخلي كل سنة تيجي وانتي فيها."
+    },
+    {
+      "f": "img/d/36d91ba022fe1b0d78ea6038.bin",
+      "iv": "VKLwxPHHbDGRpmM2",
+      "note": "كل سنة بتعدي، وأنا بحبك أكتر من اللي قبلها."
+    },
+    {
+      "f": "img/d/94c4b07c8dbb40673219db8f.bin",
+      "iv": "C9nWWsHHxNaeoVgT",
+      "note": "انتي أحلى حاجة كتبها ربنا في سنيني."
+    },
+    {
+      "f": "img/d/ab43438ddcb951c683090923.bin",
+      "iv": "Ll+ThBg/2kzjLPuG",
+      "note": "مهما الدنيا لفت، برجعلك، وانتي البيت."
+    },
+    {
+      "f": "img/d/64bcd32a0572d824f1c13f89.bin",
+      "iv": "CRUS0NXKdpM3G+sz",
+      "note": "بحبك بالعقل وبالقلب، وبكل حاجة بينهم."
+    },
+    {
+      "f": "img/d/f41ca795a53369da94399a66.bin",
+      "iv": "9Sxp0VdeGplM9x44",
+      "note": "لو الدنيا كلها تخيرني، هختارك تاني وتالت."
+    },
+    {
+      "f": "img/d/c837c4c986bfe8e76c4ae937.bin",
+      "iv": "5ad7HohRZSXD9xM4",
+      "note": "سنة جديدة، ونفس الحب اللي بيكبر كل يوم."
+    },
+    {
+      "f": "img/d/a0cff44b905d6ea85a246501.bin",
+      "iv": "NqSkAnVP4iKc98O6",
+      "note": "وجودك في يومي هو أحلى تفصيلة فيه."
     }
   ],
   "voice": "audio/voice.m4a",

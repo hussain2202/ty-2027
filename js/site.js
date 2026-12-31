@@ -1108,7 +1108,7 @@
   /* الزرار بيعكس حالة الصوت الحقيقية — مش حالة متخزنة */
   var IN_APP = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|TikTok|musical_ly|Line\/|Twitter/i.test(navigator.userAgent || '');
   /* المسار المطلق — جوه متصفح التطبيقات المسار النسبي ساعات بيتحل غلط */
-  var BUILD = 'v20261231h';
+  var BUILD = 'v20261231i';
   function absUrl(u) {
     var out;
     try { out = new URL(u, location.href).href; } catch (e) { out = u; }
