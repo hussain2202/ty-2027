@@ -416,7 +416,8 @@
         audioEl.play().then(function () {}).catch(function () {
           if (!musicBtn.classList.contains('is-on')) return;
           stopMusic();
-          b.textContent = 'كملي';
+          b.textContent = 'دوسي تاني';
+          setTimeout(function () { if (b.textContent === 'دوسي تاني') b.textContent = 'كملي'; }, 2500);
         });
       }
     }, 150);
@@ -1089,7 +1090,7 @@
       });
     }
     var want = songList[songIdx].f;
-    if (audioEl.getAttribute('src') !== want) audioEl.src = want;
+    if (audioEl.getAttribute('src') !== want) { audioEl.src = want; try { audioEl.load(); } catch (e) {} }
     audioEl.play().catch(function () {});
     return true;
   }
