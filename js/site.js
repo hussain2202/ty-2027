@@ -337,6 +337,8 @@
     if (slHint) { slHint.textContent = ''; slHint.classList.remove('is-done-line'); }
     var gb = $('#voiceNext');
     if (gb) { gb.hidden = false; gb.classList.add('step-in'); gb.textContent = 'كملي'; }
+    /* جوه متصفح التطبيقات (واتساب/انستجرام/تيك توك) بنوري مشغّل المتصفح نفسه على طول */
+    if (IN_APP) { try { showAudioFallback(); } catch (e) {} }
     setTimeout(function () { var k = $('#hrow'); if (k) k.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250);
   }
 
@@ -1086,6 +1088,30 @@
     audioEl.play().catch(function () {});
     return true;
   }
+  /* الزرار بيعكس حالة الصوت الحقيقية — مش حالة متخزنة */
+  var IN_APP = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|TikTok|musical_ly|Line\/|Twitter/i.test(navigator.userAgent || '');
+  function syncMusicUI() {
+    var on = !!(audioEl && !audioEl.paused);
+    var b = $('#voiceNext');
+    if (on) {
+      musicBtn.classList.add('is-on');
+      musicBtn.setAttribute('aria-pressed', 'true');
+      musicBtn.hidden = false;
+      if (b && !b.hidden) b.textContent = 'وقفي';
+    } else {
+      musicBtn.classList.remove('is-on');
+      musicBtn.setAttribute('aria-pressed', 'false');
+      if (b && !b.hidden) b.textContent = 'كملي';
+    }
+  }
+  function hookAudio(a) {
+    if (!a || a.__hooked) return;
+    a.__hooked = true;
+    ['play', 'playing', 'pause', 'ended', 'stalled', 'error'].forEach(function (ev) {
+      a.addEventListener(ev, function () { setTimeout(syncMusicUI, 0); });
+    });
+  }
+
   /* نحضّر عنصر الصوت من أول ما الصفحة تفتح — الآيفون بيرفض play() على عنصر اتظبط src بتاعه متأخر */
   function initAudio() {
     songList = songsNow();
@@ -1100,6 +1126,7 @@
         audioEl.play().catch(function () {});
       });
     }
+    hookAudio(audioEl);
     if (!audioEl.getAttribute('src')) audioEl.src = songList[0].f;
     try { audioEl.load(); } catch (e) {}
   }
@@ -1127,6 +1154,7 @@
       musicBtn.setAttribute('aria-pressed', 'false');
       var b = $('#voiceNext'); if (b) b.textContent = 'كملي';
     });
+    hookAudio(a);
     box.appendChild(a);
     box.hidden = false;
   }

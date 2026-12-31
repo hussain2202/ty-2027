@@ -108,21 +108,6 @@ window.TIYAN_CONFIG = {
       "f": "audio/track.mp3",
       "title": "الأغنية كاملة",
       "artist": "من الملف اللي بعته"
-    },
-    {
-      "f": "audio/song1.mp3",
-      "title": "كل سنة",
-      "artist": "محمود العسيلي"
-    },
-    {
-      "f": "audio/song2.mp3",
-      "title": "لما حبيبتي هتكبر",
-      "artist": "أحمد حلمي"
-    },
-    {
-      "f": "audio/song3.mp3",
-      "title": "كل سنة وانت طيب",
-      "artist": "تامر حسني"
     }
   ],
   "msg": [
