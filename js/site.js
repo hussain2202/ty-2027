@@ -554,8 +554,16 @@
       stack.innerHTML = '';
       mdots.innerHTML = '';
       stackImgs = [];
-      captionLines().forEach(function (txt, i) { stack.appendChild(quoteCard(txt, i)); });
-      var sh = $('#swipeHint'); if (sh) sh.hidden = true;
+      captionLines().forEach(function (txt, i) {
+        var q = quoteCard(txt, i);
+        q.setAttribute('role', 'button');
+        q.setAttribute('tabindex', '0');
+        q.addEventListener('click', function () { go(1); });
+        q.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(1); } });
+        stack.appendChild(q);
+      });
+      var sh = $('#swipeHint'); if (sh) sh.hidden = false;
+      try { layout(); } catch (e) {}
       return;
     }
     stack.innerHTML = '';
@@ -651,7 +659,7 @@
   }
 
   function go(d) {
-    if (!LIST.length) return;
+    if (!LIST.length) { outTransition(); return; }
     hideSwipeHint();
     var next = active + d;
     if (next > LIST.length - 1) { outTransition(); return; }
