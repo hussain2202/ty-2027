@@ -115,6 +115,11 @@ window.TIYAN_CONFIG = {
       "artist": "أول فيديو بعته"
     },
     {
+      "f": "audio/his-video.m4a",
+      "title": "من الفيديو اللي بعته",
+      "artist": "آخر فيديو"
+    },
+    {
       "f": "audio/his-song.m4a",
       "title": "الأغنية اللي بعتها",
       "artist": "آخر حاجة"
