@@ -1079,17 +1079,21 @@
       audioEl.setAttribute('playsinline', '');
       audioEl.addEventListener('ended', function () {
         songIdx = (songIdx + 1) % songList.length;
-        audioEl.src = songList[songIdx].f;
+        audioEl.src = absUrl(songList[songIdx].f);
         audioEl.play().catch(function () {});
       });
     }
-    var want = songList[songIdx].f;
+    var want = absUrl(songList[songIdx].f);
     if (audioEl.getAttribute('src') !== want) { audioEl.src = want; try { audioEl.load(); } catch (e) {} }
     audioEl.play().catch(function () {});
     return true;
   }
   /* الزرار بيعكس حالة الصوت الحقيقية — مش حالة متخزنة */
   var IN_APP = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|TikTok|musical_ly|Line\/|Twitter/i.test(navigator.userAgent || '');
+  /* المسار المطلق — جوه متصفح التطبيقات المسار النسبي ساعات بيتحل غلط */
+  function absUrl(u) {
+    try { return new URL(u, location.href).href; } catch (e) { return u; }
+  }
   function syncMusicUI() {
     var on = !!(audioEl && !audioEl.paused);
     var b = $('#voiceNext');
@@ -1122,12 +1126,12 @@
       audioEl.setAttribute('playsinline', '');
       audioEl.addEventListener('ended', function () {
         songIdx = (songIdx + 1) % songList.length;
-        audioEl.src = songList[songIdx].f;
+        audioEl.src = absUrl(songList[songIdx].f);
         audioEl.play().catch(function () {});
       });
     }
     hookAudio(audioEl);
-    if (!audioEl.getAttribute('src')) audioEl.src = songList[0].f;
+    if (!audioEl.getAttribute('src')) audioEl.src = absUrl(songList[0].f);
     try { audioEl.load(); } catch (e) {}
   }
   initAudio();
@@ -1142,7 +1146,16 @@
     if (!src) return;
     var a = document.createElement('audio');
     a.controls = true; a.preload = 'auto'; a.setAttribute('playsinline', '');
-    a.src = src;
+    a.src = absUrl(src);
+    a.addEventListener('error', function () {
+      if (box.querySelector('.audio-open')) return;
+      var l = document.createElement('a');
+      l.className = 'btn btn-ghost btn-sm audio-open';
+      l.href = absUrl(src);
+      l.target = '_blank'; l.rel = 'noopener';
+      l.textContent = 'افتحي الأغنية';
+      box.appendChild(l);
+    });
     a.addEventListener('play', function () {
       musicBtn.classList.add('is-on');
       musicBtn.setAttribute('aria-pressed', 'true');
