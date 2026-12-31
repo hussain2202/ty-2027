@@ -95,17 +95,17 @@ window.TIYAN_CONFIG = {
       "note": "ربنا يخليكي ليا، ويخلي كل سنة تيجي وانتي فيها."
     }
   ],
-  "voice": "audio/voice.mp3",
+  "voice": "audio/voice.m4a",
   "song": "",
   "contentV": 5,
   "songs": [
     {
-      "f": "audio/sound.mp3",
+      "f": "audio/sound.m4a",
       "title": "الصوت من اللينك",
       "artist": "الصوت الأصلي"
     },
     {
-      "f": "audio/track.mp3",
+      "f": "audio/track.m4a",
       "title": "الأغنية كاملة",
       "artist": "من الملف اللي بعته"
     }

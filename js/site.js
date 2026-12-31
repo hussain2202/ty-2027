@@ -305,7 +305,17 @@
     });
     vEl.addEventListener('ended', finishVoice);
     /* لو الصوت مش راضي يحمّل، الصفحة تكمّل عادي — الزرار لازم يظهر */
-    vEl.addEventListener('error', finishVoice);
+    vEl.addEventListener('error', function () {
+      var cur = vEl.getAttribute('src') || '';
+      if (/\.m4a(\?|$)/i.test(cur) && !vEl.__triedMp3) {
+        vEl.__triedMp3 = true;
+        vEl.src = altAudio(cur);
+        try { vEl.load(); } catch (e) {}
+        playVoice();
+        return;
+      }
+      finishVoice();
+    });
     vEl.addEventListener('stalled', function () { setTimeout(function () { if (!vPlaying) finishVoice(); }, 4000); });
     setTimeout(function () { if (!vPlaying && (!vEl || vEl.readyState === 0)) finishVoice(); }, 5000);
     vEl.addEventListener('pause', function () { vPlaying = false; paintVoice(); });
@@ -367,11 +377,11 @@
     /* لو الصوت فشل بجد (المتصفح رفض يشغّل لوحده) بنوري مشغّل المتصفح — مفيش زرار تاني */
     setTimeout(function () {
       var playing = !!(audioEl && !audioEl.paused && !audioEl.ended);
-      if (!playing) {
+      if (!playing && musicWanted) {
         try { syncMusicUI(); } catch (e) {}
         try { showAudioFallback(); } catch (e) {}
       }
-    }, 1200);
+    }, 2600);
     setTimeout(function () { var k = $('#hrow'); if (k) k.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250);
   }
 
@@ -1047,7 +1057,7 @@
   })();
 
   /* ── music ── */
-  var musicBtn = $('#musicBtn'), actx = null, padOn = false, audioEl = null;
+  var musicBtn = $('#musicBtn'), actx = null, padOn = false, audioEl = null, musicWanted = false;
   function pad() {
     if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
     var master = actx.createGain(); master.gain.value = 0; master.connect(actx.destination);
@@ -1094,8 +1104,12 @@
   function absUrl(u) {
     try { return new URL(u, location.href).href; } catch (e) { return u; }
   }
+  /* النسخة الاحتياطية mp3 — لو الآيفون رفض m4a */
+  function altAudio(u) { return /\.m4a(\?|$)/i.test(u) ? u.replace(/\.m4a(\?|$)/i, '.mp3') : u; }
   function syncMusicUI() {
     var on = !!(audioEl && !audioEl.paused);
+    var fb = $('#audioFallback');
+    if (on && fb && fb.__auto && !fb.hidden) { fb.hidden = true; }
     if (on) {
       musicBtn.classList.add('is-on');
       musicBtn.setAttribute('aria-pressed', 'true');
@@ -1108,12 +1122,26 @@
   function hookAudio(a) {
     if (!a || a.__hooked) return;
     a.__hooked = true;
+    if (a === audioEl) {
+      a.addEventListener('error', function () {
+        var cur = a.getAttribute('src') || '';
+        if (/\.m4a(\?|$)/i.test(cur) && !a.__triedMp3) {
+          a.__triedMp3 = true;
+          a.src = altAudio(cur);
+          try { a.load(); } catch (e) {}
+          a.play().catch(function () {});
+        }
+      });
+    }
     ['play', 'playing', 'pause', 'ended', 'stalled', 'error'].forEach(function (ev) {
       a.addEventListener(ev, function () {
         setTimeout(syncMusicUI, 0);
         /* الأغنية نفسها لو وقعت بعد ما بدأت: نوريه مشغّل المتصفح */
         if (a === audioEl && (ev === 'error' || ev === 'stalled')) {
-          setTimeout(function () { if (audioEl && audioEl.paused) { try { showAudioFallback(); } catch (e) {} } }, 900);
+          setTimeout(function () {
+            var voiceBusy = !!(vEl && !vEl.paused && !vEl.ended);
+            if (musicWanted && audioEl && audioEl.paused && !voiceBusy) { try { showAudioFallback(); } catch (e) {} }
+          }, 2600);
         }
       });
     });
@@ -1171,6 +1199,13 @@
     a.controls = true; a.preload = 'auto'; a.setAttribute('playsinline', '');
     a.src = absUrl(src);
     a.addEventListener('error', function () {
+      var cur = a.getAttribute('src') || '';
+      if (/\.m4a(\?|$)/i.test(cur) && !a.__triedMp3) {
+        a.__triedMp3 = true;
+        a.src = altAudio(cur);
+        try { a.load(); } catch (e) {}
+        return;
+      }
       if (box.querySelector('.audio-open')) return;
       var l = document.createElement('a');
       l.className = 'btn btn-ghost btn-sm audio-open';
@@ -1190,11 +1225,13 @@
     });
     hookAudio(a);
     box.appendChild(a);
+    box.__auto = true;
     box.hidden = false;
   }
 
   function startMusic() {
     if (vEl && !vEl.paused) vEl.pause();
+    musicWanted = true;
     musicBtn.hidden = false;
     if (playSong()) {
       /* الأغاني بتشتغل بالترتيب، وحالة الأيقونة بتيجي من الصوت نفسه */
@@ -1208,6 +1245,7 @@
     }
   }
   function stopMusic() {
+    musicWanted = false;
     if (audioEl) audioEl.pause();
     if (padNode && actx) padNode.master.gain.setTargetAtTime(0, actx.currentTime, 0.4);
     musicBtn.classList.remove('is-on');
