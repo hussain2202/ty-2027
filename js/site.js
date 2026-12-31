@@ -176,10 +176,12 @@
   var dragP = 0, dragDone = false, sActive = false, sStart = 0, sBase = 0, sSign = 1;
 
   function setDrag(p) {
-    dragP = Math.max(0, Math.min(1, p));
+    /* الاسمين بقوا واحد — مفيش سلايد بيتحرك لوحده، السحب بقى تحريك الاتنين مع بعض */
+    dragP = 0;
     if (!hrow) return;
-    var track = hrow.clientWidth - 48;
-    heartMe.style.transform = 'translateX(' + (dragP * track) + 'px)';
+    heartMe.style.transform = 'none';
+    if (ecgPath) { ecgPath.setAttribute('d', ''); ecgPath.setAttribute('stroke-dasharray', '0 999'); }
+    return;
     if (dragP < 0.02) {
       ecgPath.setAttribute('d', '');
       ecgPath.setAttribute('stroke-dasharray', '0 999');
