@@ -198,7 +198,6 @@
   function completeDrag() {
     if (dragDone) return;
     dragDone = true;
-    setDrag(1);
     hrow.classList.add('is-done');
     if (slHint) { slHint.textContent = 'الرسالة الصوتية شغالة… اسمعيها للآخر'; slHint.classList.remove('is-done-line'); }
     setTimeout(openVoice, 700);
@@ -215,35 +214,47 @@
 
   var herName = hrow ? hrow.querySelector('.h.her') : null;
   if (heartMe && hrow) {
-    /* السحب من أي اسم: الاسمين يقربوا من بعض، ولو وصلوا بيكمّل */
+    /* الاسمين بقوا حاجة واحدة: سحب أي اسم بيحرّك الاتنين مع بعض،
+       بنفس المسافة والزاوية بينهم، وبيفضلوا مكانهم بعد ما تسيب */
+    var pair = { x: 0, y: 0 };
+    var pairStart = null, dragMoved = 0;
+    var MAXX = 64, MAXY = 34;
+
+    function applyPair(x, y) {
+      pair.x = Math.max(-MAXX, Math.min(MAXX, x));
+      pair.y = Math.max(-MAXY, Math.min(MAXY, y));
+      hrow.style.transform = 'translate3d(' + pair.x.toFixed(1) + 'px,' + pair.y.toFixed(1) + 'px,0)';
+    }
     function startDrag(e) {
-      if (dragDone) return;
-      var fromHer = herName && (e.target === herName || herName.contains(e.target));
-      sActive = true; sStart = e.clientX; sBase = dragP; sSign = fromHer ? -1 : 1;
+      sActive = true;
+      pairStart = { x: e.clientX, y: e.clientY, px: pair.x, py: pair.y };
+      dragMoved = 0;
       try { (e.currentTarget || heartMe).setPointerCapture(e.pointerId); } catch (err) {}
       e.preventDefault();
     }
     function moveDrag(e) {
-      if (!sActive) return;
-      var track = Math.max(60, hrow.clientWidth - 48);
-      setDrag(sBase + (sSign * (e.clientX - sStart)) / track);
+      if (!sActive || !pairStart) return;
+      var dx = e.clientX - pairStart.x, dy = e.clientY - pairStart.y;
+      dragMoved = Math.max(dragMoved, Math.abs(dx) + Math.abs(dy));
+      applyPair(pairStart.px + dx, pairStart.py + dy);
     }
     function endDrag() {
-      if (!sActive) return; sActive = false;
-      /* لو قربوا خالص بيكمّل، وإلا يرجعوا لبعض في مكانهم القريب */
-      if (dragP > 0.6) completeDrag(); else snapBack();
+      if (!sActive) return;
+      sActive = false; pairStart = null;
+      if (!dragDone && dragMoved > 34) completeDrag();
     }
-    heartMe.addEventListener('pointerdown', startDrag);
-    if (herName) herName.addEventListener('pointerdown', startDrag);
-    heartMe.addEventListener('pointermove', moveDrag);
-    if (herName) herName.addEventListener('pointermove', moveDrag);
-    heartMe.addEventListener('pointerup', endDrag);
-    if (herName) herName.addEventListener('pointerup', endDrag);
-    heartMe.addEventListener('pointercancel', endDrag);
-    if (herName) herName.addEventListener('pointercancel', endDrag);
+    [heartMe, herName].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('pointerdown', startDrag);
+      el.addEventListener('pointermove', moveDrag);
+      el.addEventListener('pointerup', endDrag);
+      el.addEventListener('pointercancel', endDrag);
+    });
     heartMe.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); setDrag(dragP + 0.15); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); setDrag(dragP - 0.15); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); applyPair(pair.x - 10, pair.y); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); applyPair(pair.x + 10, pair.y); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); applyPair(pair.x, pair.y - 10); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); applyPair(pair.x, pair.y + 10); }
       else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); completeDrag(); }
     });
     setDrag(0);
@@ -336,9 +347,7 @@
     vBar.style.width = '100%';
     if (slHint) { slHint.textContent = ''; slHint.classList.remove('is-done-line'); }
     var gb = $('#voiceNext');
-    if (gb) { gb.hidden = false; gb.classList.add('step-in'); }
-    var mb2 = $('#startMusicBtn');
-    if (mb2) { mb2.hidden = false; mb2.classList.add('step-in'); }
+    if (gb) { gb.hidden = false; gb.classList.add('step-in'); gb.textContent = 'كملي'; }
     setTimeout(function () { var k = $('#hrow'); if (k) k.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250);
   }
 
@@ -382,23 +391,20 @@
     window.scrollTo(0, 0);
     showSwipeHint();
   }
-  $('#voiceNext').addEventListener('click', openPhotos);
-  (function () {
-    var sm = $('#startMusicBtn');
-    if (!sm) return;
-    sm.addEventListener('click', function () {
-      if (musicBtn.classList.contains('is-on')) {
-        stopMusic();
-        sm.textContent = 'شغّلي الموسيقى';
-      } else {
-        if (vEl && !vEl.paused) { try { vEl.pause(); } catch (e) {} }
-        songIdx = 0;
-        if (audioEl) { try { audioEl.currentTime = 0; } catch (e) {} }
-        startMusic();
-        sm.textContent = 'وقفي الموسيقى';
-      }
-    });
-  })();
+  /* زرار واحد للصوت بس: بيشغّل الأغنية، وبعدها بيبقى وقفي — مش بيفتح صور ولا بيعمل سكرول */
+  $('#voiceNext').addEventListener('click', function () {
+    var b = this;
+    if (musicBtn.classList.contains('is-on')) {
+      stopMusic();
+      b.textContent = 'كملي';
+      return;
+    }
+    if (vEl && !vEl.paused) { try { vEl.pause(); } catch (e) {} }
+    songIdx = 0;
+    if (audioEl) { try { audioEl.currentTime = 0; } catch (e) {} }
+    startMusic();
+    b.textContent = 'وقفي';
+  });
 
   /* ── reveal on scroll ── */
   var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (es) {
@@ -1073,14 +1079,16 @@
     musicBtn.classList.add('is-on');
     musicBtn.setAttribute('aria-pressed', 'true');
     musicBtn.hidden = false;
+    var vb = $('#voiceNext');
+    if (vb && !vb.hidden) vb.textContent = 'وقفي';
   }
   function stopMusic() {
     if (audioEl) audioEl.pause();
     if (padNode && actx) padNode.master.gain.setTargetAtTime(0, actx.currentTime, 0.4);
     musicBtn.classList.remove('is-on');
     musicBtn.setAttribute('aria-pressed', 'false');
-    var sm = $('#startMusicBtn');
-    if (sm) sm.textContent = 'شغّلي الموسيقى';
+    var vb2 = $('#voiceNext');
+    if (vb2 && !vb2.hidden) vb2.textContent = 'كملي';
   }
   musicBtn.addEventListener('click', function () {
     if (musicBtn.classList.contains('is-on')) stopMusic(); else startMusic();
