@@ -42,7 +42,7 @@
   var cv = document.getElementById('dotCanvas');
   if (!cv || !cv.getContext) return;
   var ctx = cv.getContext('2d');
-  var WORDS = ['كل سنة', 'وانتي طيبة', '٢٠٢٧', 'تيان'];
+  var WORDS = ['كل سنة', 'كل سنة وانتي طيبة يا أغلى ما ليا', 'وكل سنة وانتي معايا', '٢٠٢٧', 'تيان'];
   var GOLD = ['#F3DCAC', '#D9B36A', '#EBCE92', '#C79E52', '#FFF1D2'];
   var dots = [], stray = [], W = 0, H = 0, ratio = 1;
   var wordIdx = 0, t0 = 0, raf = null, running = false, stamp = 0;
@@ -57,14 +57,22 @@
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
 
+  function fitSize(text) {
+    var probe = document.createElement('canvas').getContext('2d');
+    var base = Math.min(H * 0.66, W * 0.5);
+    probe.font = '700 ' + base + 'px Amiri, serif';
+    var w = probe.measureText(text).width || 1;
+    var fit = base * (W * 0.90) / w;
+    return Math.max(11, Math.min(H * 0.66, fit));
+  }
+
   function sample(text) {
     var off = document.createElement('canvas');
     off.width = Math.round(W * ratio);
     off.height = Math.round(H * ratio);
     var o = off.getContext('2d');
     o.setTransform(ratio, 0, 0, ratio, 0, 0);
-    var n = Math.max(text.length, 2);
-    var size = Math.min(H * 0.66, (W / n) * 1.42);
+    var size = fitSize(text);
     o.font = '700 ' + size + 'px Amiri, serif';
     o.textAlign = 'center';
     o.textBaseline = 'middle';
@@ -156,8 +164,7 @@
   function startWord(now) {
     t0 = now || performance.now();
     curText = WORDS[wordIdx];
-    var n = Math.max(curText.length, 2);
-    curSize = Math.min(H * 0.66, (W / n) * 1.42);
+    curSize = fitSize(curText);
     build(sample(curText));
     raf = requestAnimationFrame(draw);
   }

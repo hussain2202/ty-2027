@@ -99,3 +99,42 @@
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: none; }
 }
+
+/* شاشة الصور كاملة */
+body.no-scroll { overflow: hidden; }
+.sec-shots.is-fs {
+  position: fixed; inset: 0; z-index: 80;
+  height: 100dvh; min-height: 100dvh; margin: 0;
+  background: radial-gradient(120% 90% at 50% 0%, #2A0416 0%, #12030A 60%, #0B0206 100%);
+}
+.sec-shots.is-fs .stack { height: 100dvh; }
+
+/* المسافة بين حسين وتيان أقرب */
+.hrow { max-width: 230px; margin-left: auto; margin-right: auto; }
+.hrow .h .lbl { font-size: 12px; }
+.hrow .h.me .dot svg { display: block; opacity: .95; }
+
+/* شارات الرد / الأمنية في اللوحة */
+.reply-row { position: relative; }
+.reply-kind {
+  display: inline-block; font-size: 11px; font-weight: 700;
+  padding: 2px 9px; border-radius: 99px; margin-bottom: 6px;
+}
+.reply-kind.k-wish { background: rgba(217,179,106,.18); color: #E7C583; border: 1px solid rgba(217,179,106,.45); }
+.reply-kind.k-reply { background: rgba(255,255,255,.08); color: #F1D5DF; border: 1px solid rgba(255,255,255,.18); }
+
+/* ديسكتوب: شبكة الصور أعرض ومتوسطة زي باقي الصفحة */
+@media (min-width: 900px) {
+  #sGrid { display: flex; flex-direction: column; align-items: center; }
+  #sGrid .album-head { width: min(920px, 94vw); }
+  #sGrid .album { width: min(920px, 94vw); grid-template-columns: repeat(3, 1fr); gap: 22px 18px; }
+  #sGrid .album .ph:nth-child(even) { margin-top: 0; }
+}
+/* زرار الموسيقى: أصغر وواضح ومش فوق كلام الكارت */
+.music {
+  width: 44px; height: 44px;
+  left: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+  background: rgba(26,5,12,.94);
+  border-color: rgba(217,179,106,.55);
+}
+.main { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }

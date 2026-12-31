@@ -29,8 +29,8 @@
       </svg>
     </div>
 
-    <h1 class="lock-title">هدية السنة الجديدة يا <span class="nm">TIYAN</span> </h1>
-    <p class="lock-sub">اكتبي كلمة السر… والباقي مفاجأة.</p>
+    <h1 class="lock-title">هدية السنة الجديدة يا <span class="nm">تيان</span> </h1>
+    <p class="lock-sub">اكتبي كلمة السر… وخدي نفس عميق، الباقي مفاجأة.</p>
 
     <div class="date-row lock-pass">
       <label class="fld fld-pass"><span>كلمة السر</span><input id="lockPass" type="password" inputmode="numeric" autocomplete="off" placeholder="••••"></label>
@@ -38,7 +38,7 @@
 
     <p class="lock-err" id="lockErr" role="status" aria-live="polite"></p>
 
-    <button class="btn btn-primary" id="unlockBtn" type="button">افتح البوابة</button>
+    <button class="btn btn-primary" id="unlockBtn" type="button">افتحي البوابة</button>
     <p class="lock-foot">هدية صغيرة… مستنياكي تفتحيها</p>
   </div>
 </section>
@@ -51,7 +51,7 @@
     <div class="card card-hero rv">
       <p class="eyebrow">NEW YEAR · ٢٠٢٧</p>
       <h2 class="hero-name">TIYAN</h2>
-      <p class="chip" id="dateChip">29 ديسمبر 2009</p>
+      <p class="chip" id="dateChip">سنة جديدة بيكي</p>
       <p class="hero-line" id="heroLine">كل سنة وانتي طيبة يا تيان… السنة دي عدت بسرعة، بس كل حاجة حلوة فيها كان اسمها انتي.</p>
 
       <div class="hrow" id="hrow">
@@ -60,7 +60,7 @@
           <path id="ecgPath" d="" stroke-dasharray="0 999"/>
         </svg>
         <div class="h me" id="heartMe" role="button" tabindex="0" aria-label="اسحبي حسين لحد تيان">
-          <span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.2-4.5-9.4-8.4C.7 9.6 2.2 5.6 5.9 5.6c2 0 3.3 1.2 4.4 2.7 1.1-1.5 2.4-2.7 4.4-2.7 3.7 0 5.2 4 3.3 7-2.2 3.9-9.4 8.4-9.4 8.4z"/></svg><b class="num">17</b></span>
+          <span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.2-4.5-9.4-8.4C.7 9.6 2.2 5.6 5.9 5.6c2 0 3.3 1.2 4.4 2.7 1.1-1.5 2.4-2.7 4.4-2.7 3.7 0 5.2 4 3.3 7-2.2 3.9-9.4 8.4-9.4 8.4z"/></svg></span>
           <span class="lbl">حسين</span>
         </div>
         <div class="h her">
@@ -68,7 +68,7 @@
           <span class="lbl">تيان</span>
         </div>
       </div>
-      <p class="hint" id="slHint">اسحبي حسين لحد تيان… وهتلاقي الرسالة الصوتية</p>
+      
 
       <div class="voice-in" id="voiceIn" hidden>
         <div class="vplayer">
@@ -80,38 +80,39 @@
         </div>
         <div class="vprog" aria-hidden="true"><i id="vBar"></i></div>
         <p class="voice-empty" id="voiceEmpty" hidden>الفويس نوت لسه مكانه فاضي — أول ما يترفع من لوحة التحكم هيشتغل هنا لوحده.</p>
-        <button class="btn btn-primary btn-sm" id="voiceNext" type="button">شغّلي الموسيقى</button>
+        <button class="btn btn-primary btn-sm" id="voiceNext" type="button" hidden>كمّل</button>
+            <button class="btn btn-ghost btn-sm" id="startMusicBtn" type="button" hidden>شغّلي الموسيقى</button>
       </div>
     </div>
     <div class="scroll-hint" aria-hidden="true"><span></span></div>
   </section>
 
 
+  <!-- 01c · النقط اللي بتتكوّن -->
+  <section class="sec sec-dots" id="sDots" hidden>
+    <div class="dotwrap rv">
+      <canvas id="dotCanvas" aria-hidden="true"></canvas>
+      <p class="dot-cap">استني شوية… الكلمة دي معمولة عشانك.</p>
+    </div>
+  </section>
+
   <!-- 01b · عدّاد السنة الجديدة -->
-  <section class="sec sec-count" id="sNewYear">
+  <section class="sec sec-count" id="sNewYear" hidden>
     <div class="card cd-card rv" id="clockCard">
       <p class="eyebrow">COUNTDOWN · ٢٠٢٧</p>
-      <h3 class="sec-title">فاضل على السنة الجديدة</h3>
-      <p class="sec-sub">آخر ليلة في السنة… خلّي عينك على العداد.</p>
+      <h3 class="sec-title">فاضل قد إيه على ٢٠٢٧؟</h3>
+      <p class="sec-sub">آخر كام ساعة في السنة… وأنا عارف إني هعديهم معاكي.</p>
       <div class="cd-clock" id="clock">
         <div class="cd-bx"><b id="cdD">00</b><span>يوم</span></div>
         <div class="cd-bx"><b id="cdH">00</b><span>ساعة</span></div>
         <div class="cd-bx"><b id="cdM">00</b><span>دقيقة</span></div>
         <div class="cd-bx"><b id="cdS">00</b><span>ثانية</span></div>
       </div>
-      <p class="cd-note" id="clockNote">كل ثانية بتعدي… والسنة الجديدة بتقرب.</p>
+      <p class="cd-note" id="clockNote">كل ثانية بتعدي وأنا مستني السنة الجديدة عشان أقولك كل حاجة من الأول.</p>
       <div class="cd-done" id="doneBox">
-        <p class="cd-big">السنة الجديدة بدأت</p>
-        <p class="cd-sub">وبدأت وانتي معايا. كل سنة وانتي طيبة يا تيان ❤️</p>
+        <p class="cd-big">٢٠٢٧ بدأت</p>
+        <p class="cd-sub">وأول حاجة عملتها إني قلتلك كل سنة وانتي طيبة ❤️</p>
       </div>
-    </div>
-  </section>
-
-  <!-- 01c · النقط اللي بتتكوّن -->
-  <section class="sec sec-dots" id="sDots">
-    <div class="dotwrap rv">
-      <canvas id="dotCanvas" aria-hidden="true"></canvas>
-      <p class="dot-cap">بصّي على الكلمة… كل نقطة فيها حاجة ليكي.</p>
     </div>
   </section>
 
@@ -138,8 +139,8 @@
   <!-- 02b · album grid (كل الصور، عمودين متدرجين) -->
   <section class="sec" id="sGrid" hidden>
     <div class="album-head rv">
-      <h3 class="sec-title">صور السنة اللي فاتت</h3>
-      <p class="sec-sub">كل صورة ليها حكاية صغيرة… دوسي عليها أو اسحبيها تقراي اللي وراها.</p>
+      <h3 class="sec-title">١٧ صورة من سنة عدت</h3>
+      <p class="sec-sub">كل واحدة ليها كلمة مني… دوسي على الصورة تقريها.</p>
     </div>
     <div class="album" id="album"></div>
     <p class="album-hint">اسحبي الصورة يمين أو شمال تتقلب</p>
@@ -148,11 +149,11 @@
   <!-- 03 · days counter (3ASHIK style) -->
   <section class="sec" id="sSince" hidden>
     <div class="card since-card rv">
-      <h3 class="since-head">من يوم ميلادك</h3>
+      <h3 class="since-head">من يوم ما اتولدتي</h3>
       <div class="datepill" id="sincePill">29 ديسمبر 2009</div>
-      <p class="pre-line">عشتي لحد دلوقتي</p>
+      <p class="pre-line">عدّى من عمرك</p>
       <div class="bigdays" id="bigDays">0</div>
-      <p class="post-line">يوم في الدنيا</p>
+      <p class="post-line">يوم</p>
       <div class="boxes" id="counterBoxes">
         <div class="bx"><b id="c-y">0</b><span>سنة</span></div>
         <div class="bx"><b id="c-m">0</b><span>شهر</span></div>
@@ -168,12 +169,12 @@
   <section class="sec" id="sWish" hidden>
     <div class="card rv">
       <p class="eyebrow">WISHES · ٢٠٢٧</p>
-      <h3 class="sec-title">أمنيات ٢٠٢٧</h3>
-      <p class="sec-sub">اكتبي اللي نفسك فيه في السنة الجديدة، وهيفضل محفوظ هنا ترجعي له وقت ما تحبي.</p>
+      <h3 class="sec-title">أمنياتك لـ٢٠٢٧</h3>
+      <p class="sec-sub">اكتبي أي حاجة نفسك فيها، وهتكون محفوظة هنا ترجعي تقريها وقت ما تحبي.</p>
 
       <div class="wish-actions">
-        <button class="btn btn-ghost" id="writeWish" type="button">اكتبي أمنيتك</button>
-        <button class="btn btn-ghost" id="readWish" type="button">اقرأي أمنياتي</button>
+        <button class="btn btn-ghost" id="writeWish" type="button">اكتبي أمنية</button>
+        <button class="btn btn-ghost" id="readWish" type="button">شوفي أمنياتك</button>
       </div>
 
       <div class="wish-box" id="wishBox" hidden>
@@ -194,7 +195,7 @@
 
     <div class="card envcard rv" id="envCard" role="button" tabindex="0" aria-label="افتح الظرف">
       <div class="envmini"><span class="seal">♥</span></div>
-      <p class="env-t">فيه حاجة جواك</p>
+      <p class="env-t">فيه حاجة جواكي</p>
       <button class="btn btn-primary btn-sm" id="openEnv" type="button">افتح الظرف</button>
     </div>
 
@@ -203,7 +204,7 @@
       <h3 class="sec-title">قولي له حاجة</h3>
       <p class="sec-sub">اكتبي اللي في نفسك، والرد بيوصله على طول.</p>
       <textarea id="replyText" rows="3" placeholder="اكتبي ردك هنا…"></textarea>
-      <button class="btn btn-primary btn-sm" id="sendReply" type="button">ابعت ردك</button>
+      <button class="btn btn-primary btn-sm" id="sendReply" type="button">ابعتي ردك</button>
       <p class="reply-note" id="replyNote" role="status" aria-live="polite" hidden></p>
       <a class="wa-link" id="waReply" href="#" target="_blank" rel="noopener">أو ابعتيها على واتساب</a>
     </div>
@@ -215,7 +216,7 @@
   </footer>
 </main>
 
-<button class="music" id="musicBtn" type="button" aria-label="تشغيل الموسيقى" aria-pressed="false">
+<button class="music" id="musicBtn" type="button" aria-label="تشغيل الموسيقى" aria-pressed="false" hidden>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor"/></svg>
 </button>
 

@@ -116,7 +116,6 @@
     if (!date) return 'التاريخ لسه مستخبي';
     return date.d + ' ' + MONTHS[date.m - 1] + ' ' + date.y;
   }
-  $('#dateChip').textContent = chipText(CFG.date);
   (function () { var hl = $('#heroLine'); if (hl && CFG.hero) hl.textContent = CFG.hero; })();
 
   function unlock() {
@@ -128,7 +127,6 @@
     window.scrollTo(0, 0);
     setTimeout(function () { lock.style.display = 'none'; }, 900);
     revealAll();
-    showAll();
   }
 
   var LOCK_HASH = '3122b487b4abef93db269e8267e1f6e63e25c0d749ac32c33b20b12490d263e4';
@@ -324,12 +322,12 @@
     if (vEl) vEl.pause();
     wave.classList.remove('is-playing');
     vBar.style.width = '100%';
-    if (slHint) {
-      slHint.textContent = 'كل سنة وانتي طيبة يا أغلى ما ليا… وكل سنة وانتي معايا';
-      slHint.classList.add('is-done-line');
-    }
-    startMusic();
-    revealShots();
+    if (slHint) { slHint.textContent = ''; slHint.classList.remove('is-done-line'); }
+    var gb = $('#voiceNext');
+    if (gb) { gb.hidden = false; gb.classList.add('step-in'); }
+    var mb2 = $('#startMusicBtn');
+    if (mb2) { mb2.hidden = false; mb2.classList.add('step-in'); }
+    setTimeout(function () { var k = $('#hrow'); if (k) k.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250);
   }
 
   function revealShots() {
@@ -348,7 +346,32 @@
     });
   }
 
-  $('#voiceNext').addEventListener('click', finishVoice);
+  function openPhotos() {
+    var al = $('#sAlbum');
+    if (!al) return;
+    al.hidden = false;
+    al.classList.add('step-in', 'is-fs');
+    document.body.classList.add('no-scroll');
+    try { layout(); paintStack(); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  $('#voiceNext').addEventListener('click', openPhotos);
+  (function () {
+    var sm = $('#startMusicBtn');
+    if (!sm) return;
+    sm.addEventListener('click', function () {
+      if (musicBtn.classList.contains('is-on')) {
+        stopMusic();
+        sm.textContent = 'شغّلي الموسيقى';
+      } else {
+        if (vEl && !vEl.paused) { try { vEl.pause(); } catch (e) {} }
+        songIdx = 0;
+        if (audioEl) { try { audioEl.currentTime = 0; } catch (e) {} }
+        startMusic();
+        sm.textContent = 'وقفي الموسيقى';
+      }
+    });
+  })();
 
   /* ── reveal on scroll ── */
   var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (es) {
@@ -394,11 +417,22 @@
     if (!$('#wishList').hidden) { $('#wishList').hidden = true; return; }
     paintWishes();
   });
+  function postWish(t) {
+    if (!CFG.endpoint) return;
+    try {
+      fetch(CFG.endpoint, {
+        method: 'POST', cache: 'no-store', redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'wish', text: 'أمنية: ' + t, ts: new Date().toISOString(), page: location.href })
+      }).catch(function () {});
+    } catch (e) {}
+  }
   $('#saveWish').addEventListener('click', function () {
     var t = $('#wishText').value.trim();
     if (!t) return;
     var ws = wishes(); ws.push({ t: t, at: Date.now() });
     try { localStorage.setItem(WKEY, JSON.stringify(ws.slice(-40))); } catch (e) {}
+    postWish(t);
     $('#wishText').value = '';
     $('#wishBox').hidden = true;
     paintWishes();
@@ -499,11 +533,18 @@
     });
     setTimeout(function () {
       paintAlbum();
+      sec.classList.remove('is-fs');
+      document.body.classList.remove('no-scroll');
       var gr = $('#sGrid');
       if (gr && gr.hidden) { gr.hidden = false; gr.classList.add('step-in'); }
+      var dt = $('#sDots');
+      if (dt && dt.hidden) { dt.hidden = false; dt.classList.add('step-in'); }
+      var cd = $('#sNewYear');
+      if (cd && cd.hidden) { cd.hidden = false; cd.classList.add('step-in'); }
       revealTail();
       sec.style.display = 'none';
-      if (gr) gr.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      var target = dt || cd || gr;
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 560);
   }
 
@@ -856,12 +897,15 @@
     }
     musicBtn.classList.add('is-on');
     musicBtn.setAttribute('aria-pressed', 'true');
+    musicBtn.hidden = false;
   }
   function stopMusic() {
     if (audioEl) audioEl.pause();
     if (padNode && actx) padNode.master.gain.setTargetAtTime(0, actx.currentTime, 0.4);
     musicBtn.classList.remove('is-on');
     musicBtn.setAttribute('aria-pressed', 'false');
+    var sm = $('#startMusicBtn');
+    if (sm) sm.textContent = 'شغّلي الموسيقى';
   }
   musicBtn.addEventListener('click', function () {
     if (musicBtn.classList.contains('is-on')) stopMusic(); else startMusic();
@@ -1269,14 +1313,27 @@
     });
     function paintReplies(list) {
       var box = $('#repliesList');
-      if (!list || !list.length) { box.innerHTML = '<p class="admin-note">مفيش ردود مسجلة لسه.</p>'; return; }
+      list = list || [];
+      /* الأمنيات القديمة اللي اتكتبت على الجهاز ده ومش مرفوعة */
+      var local = wishes().filter(function (w) {
+        return !list.some(function (it) { return (it.text || '').indexOf(w.t) !== -1; });
+      }).map(function (w) { return { text: 'أمنية: ' + w.t, ts: new Date(w.at).toISOString(), local: true }; });
+      list = list.concat(local);
+      if (!list.length) { box.innerHTML = '<p class="admin-note">مفيش ردود مسجلة لسه.</p>'; return; }
       box.innerHTML = '';
       list.slice().reverse().forEach(function (it) {
         var d = document.createElement('div'); d.className = 'reply-row';
-        var t = document.createElement('p'); t.className = 'reply-txt'; t.textContent = it.text || '';
+        var txt = it.text || '';
+        var isWish = txt.indexOf('أمنية:') === 0;
+        var k = document.createElement('span');
+        k.className = 'reply-kind ' + (isWish ? 'k-wish' : 'k-reply');
+        k.textContent = isWish ? 'أمنية' : 'رد';
+        var t = document.createElement('p'); t.className = 'reply-txt';
+        t.textContent = isWish ? txt.replace(/^أمنية:\s*/, '') : txt;
         var m = document.createElement('span'); m.className = 'reply-when';
         try { m.textContent = new Date(it.ts).toLocaleString('ar-EG'); } catch (e) { m.textContent = it.ts || ''; }
-        d.appendChild(t); d.appendChild(m); box.appendChild(d);
+        if (it.local) m.textContent += ' · على الجهاز ده';
+        d.appendChild(k); d.appendChild(t); d.appendChild(m); box.appendChild(d);
       });
     }
     $('#loadReplies').addEventListener('click', function () {
