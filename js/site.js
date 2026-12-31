@@ -28,7 +28,6 @@
   var BASE = {
     birth: PUB.birth || { d: 29, m: 12, y: 2009 },
     photos: normPhotos(PUB.photos),
-    lines: Array.isArray(PUB.lines) ? PUB.lines.slice() : [],
     voice: PUB.voice || null,
     song: PUB.song || null,
     songs: Array.isArray(PUB.songs) ? PUB.songs.slice() : [],
@@ -51,7 +50,6 @@
       var o = JSON.parse(raw);
       if (o.birth) base.birth = o.birth;
       if (o.photos) base.photos = normPhotos(o.photos);
-      if (Array.isArray(o.lines)) base.lines = o.lines;
       if ('voice' in o) base.voice = o.voice || null;
       if (Array.isArray(o.voices)) base.voices = o.voices;
       if (Array.isArray(o.songs)) base.songs = o.songs;
@@ -532,40 +530,9 @@
     if (V) V.release('s' + i);
   }
 
-  function captionLines() {
-    return (CFG.lines || []).filter(function (x) { return x && String(x).trim(); });
-  }
-  function quoteCard(txt, i) {
-    var card = document.createElement('div');
-    card.className = 'ph quote';
-    card.setAttribute('aria-label', 'كلمة ' + (i + 1));
-    var inner = document.createElement('div'); inner.className = 'ph-in';
-    var front = document.createElement('div'); front.className = 'face front';
-    front.innerHTML = '<span class="bk-mark">✦</span><p class="quote-txt">' + String(txt).replace(/</g, '&lt;') + '</p>';
-    inner.appendChild(front);
-    card.appendChild(inner);
-    return card;
-  }
-
   function paintStack() {
     if (!stack) return;
     LIST = CFG.photos.length ? CFG.photos : [];
-    if (!LIST.length) {
-      stack.innerHTML = '';
-      mdots.innerHTML = '';
-      stackImgs = [];
-      captionLines().forEach(function (txt, i) {
-        var q = quoteCard(txt, i);
-        q.setAttribute('role', 'button');
-        q.setAttribute('tabindex', '0');
-        q.addEventListener('click', function () { go(1); });
-        q.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(1); } });
-        stack.appendChild(q);
-      });
-      var sh = $('#swipeHint'); if (sh) sh.hidden = false;
-      try { layout(); } catch (e) {}
-      return;
-    }
     stack.innerHTML = '';
     mdots.innerHTML = '';
     stackImgs = [];
@@ -586,7 +553,7 @@
         front.appendChild(im);
         stackImgs[i] = im;
       }
-      var note = (item && item.note) ? String(item.note).trim() : (captionLines()[i] || '');
+      var note = (item && item.note) ? String(item.note).trim() : '';
       inner.appendChild(front);
       if (note) {
         var back = document.createElement('div'); back.className = 'face back';
@@ -659,7 +626,7 @@
   }
 
   function go(d) {
-    if (!LIST.length) { outTransition(); return; }
+    if (!LIST.length) return;
     hideSwipeHint();
     var next = active + d;
     if (next > LIST.length - 1) { outTransition(); return; }
@@ -716,17 +683,7 @@
 
   function paintAlbum() {
     if (!albumEl) return;
-    LIST = CFG.photos.length ? CFG.photos : [];
     albumEl.innerHTML = '';
-    var gtitle = $('#gridTitle'), ghint = $('#gridHint');
-    if (!LIST.length) {
-      if (gtitle) gtitle.textContent = 'كلام من سنة عدت';
-      if (ghint) ghint.hidden = true;
-      captionLines().forEach(function (txt, i) { albumEl.appendChild(quoteCard(txt, i)); });
-      return;
-    }
-    if (gtitle) gtitle.textContent = LIST.length + ' صورة من سنة عدت';
-    if (ghint) ghint.hidden = false;
     LIST.forEach(function (item, i) {
       var card = document.createElement('div');
       card.className = 'ph';
@@ -743,7 +700,7 @@
         else { im.classList.add('is-enc'); watchGrid(im, item, i); }
         front.appendChild(im);
       }
-      var note = (item && item.note) ? String(item.note).trim() : (captionLines()[i] || '');
+      var note = (item && item.note) ? String(item.note).trim() : '';
       inner.appendChild(front);
       if (note) {
         var back = document.createElement('div'); back.className = 'face back';
@@ -1151,7 +1108,7 @@
   /* الزرار بيعكس حالة الصوت الحقيقية — مش حالة متخزنة */
   var IN_APP = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|TikTok|musical_ly|Line\/|Twitter/i.test(navigator.userAgent || '');
   /* المسار المطلق — جوه متصفح التطبيقات المسار النسبي ساعات بيتحل غلط */
-  var BUILD = 'v20261231e';
+  var BUILD = 'v20261231d';
   function absUrl(u) {
     var out;
     try { out = new URL(u, location.href).href; } catch (e) { out = u; }
@@ -1869,7 +1826,6 @@
         photos: CFG.photos.map(function (p) {
           return p.f ? { f: p.f, iv: p.iv, note: p.note || '' } : { src: p.src, note: p.note || '' };
         }),
-        lines: (CFG.lines || []),
         voice: (CFG.voices[0] && CFG.voices[0].f) || CFG.voice || '',
         song: (CFG.songs[0] && CFG.songs[0].f) || CFG.song || '',
         songs: CFG.songs.map(function (x) { return { f: x.f, title: x.title || '' }; }),
