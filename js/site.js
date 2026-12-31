@@ -356,7 +356,7 @@
       var el = $(sel);
       if (el && el.hidden) { el.hidden = false; el.classList.add('step-in'); }
     });
-    try { paintAlbum(); } catch (e) {}
+    try { if (albumEl && !albumEl.children.length) paintAlbum(); } catch (e) {}
     var f = $('.foot');
     if (f && f.hidden) { f.hidden = false; f.classList.add('step-in'); }
     revealTail();
@@ -677,13 +677,10 @@
           if (!u) return;
           im.src = u; im.dataset.on = '1'; im.classList.remove('is-enc');
         });
-      } else if (im.dataset.on === '1') {
-        im.removeAttribute('src'); im.dataset.on = '';
-        im.classList.add('is-enc');
-        if (V) V.release('g' + i);
       }
+      /* مش بنمسح الصور اللي اتحمّلت — تفضل ظاهرة زي ما هي */
     });
-  }, { rootMargin: '200px 0px' }) : null;
+  }, { rootMargin: '900px 0px' }) : null;
 
   function watchGrid(im, item, i) {
     im.dataset.gi = i;
