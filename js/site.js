@@ -1407,7 +1407,8 @@
           if (V && V.releaseAll) V.releaseAll();
           save(); paintAdminPhotos(); paintStack(); paintAlbum();
         });
-        row.appendChild(th); row.appendChild(flds); row.appendChild(up); row.appendChild(dn); row.appendChild(rp); row.appendChild(del);
+        flds.appendChild(rp);
+        row.appendChild(th); row.appendChild(flds); row.appendChild(up); row.appendChild(dn); row.appendChild(del);
         g.appendChild(row);
       });
     }
