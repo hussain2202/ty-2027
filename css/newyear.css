@@ -110,12 +110,20 @@ body.no-scroll { overflow: hidden; }
 }
 .sec-shots.is-fs .stack { height: 100dvh; }
 
-/* المسافة بين حسين وتيان أقرب */
-.hrow { max-width: 128px; margin-left: auto; margin-right: auto; touch-action: none; will-change: transform; }
+/* حسين وتيان: قرّيبين من بعض، أسماء أكبر، ومفيش شريط بينهم */
+.hrow { max-width: 156px; margin-left: auto; margin-right: auto; touch-action: none; will-change: transform; }
 .hrow .h.her { touch-action: none; cursor: grab; }
 .hrow .h.her:active { cursor: grabbing; }
-.hrow .h .lbl { font-size: 12px; }
+.hrow .h { width: 56px; height: 56px; }
+.hrow .h .dot { width: 46px; height: 46px; }
+.hrow .h .lbl { font-size: 16px; bottom: -24px; }
+.hrow .h.her .lbl { font-size: 15px; letter-spacing: .14em; }
 .hrow .h.me .dot svg { display: block; opacity: .95; }
+/* شيلنا الشريط والبُليز اللي كانوا بيوصلوا الاسمين */
+.hrow .line, .hrow .ecg { display: none !important; }
+/* الاسمين بيفضلوا ظاهرين بعد ما يتحركوا */
+.hrow.is-done .h.me { opacity: 1 !important; pointer-events: auto !important; }
+.hrow.is-done .h.her { transform: none !important; }
 
 /* شارات الرد / الأمنية في اللوحة */
 .reply-row { position: relative; }
@@ -193,3 +201,7 @@ body.no-scroll { overflow: hidden; }
   z-index: 90; margin: 0;
   box-shadow: 0 12px 30px rgba(0,0,0,.45);
 }
+
+/* زرار الصوت بتاع المتصفح نفسه — بيظهر لو المتصفح رفض يشغّل الأغنية لوحده */
+.audio-fallback { margin-top: 12px; }
+.audio-fallback audio { width: 100%; height: 40px; }

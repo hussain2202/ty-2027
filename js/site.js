@@ -412,12 +412,15 @@
     b.textContent = 'وقفي';
     /* الآيفون بيرفض أول play() أحيانًا: نحاول تاني بعد لحظة، ولو فشل نرجّع الزرار زي ما كان */
     setTimeout(function () {
+      if (audioEl && audioEl.paused && !musicBtn.classList.contains('is-on')) showAudioFallback();
+    }, 900);
+    setTimeout(function () {
       if (audioEl && audioEl.paused) {
         audioEl.play().then(function () {}).catch(function () {
           if (!musicBtn.classList.contains('is-on')) return;
           stopMusic();
-          b.textContent = 'دوسي تاني';
-          setTimeout(function () { if (b.textContent === 'دوسي تاني') b.textContent = 'كملي'; }, 2500);
+          b.textContent = 'كملي';
+          showAudioFallback();
         });
       }
     }, 150);
@@ -1094,6 +1097,51 @@
     audioEl.play().catch(function () {});
     return true;
   }
+  /* نحضّر عنصر الصوت من أول ما الصفحة تفتح — الآيفون بيرفض play() على عنصر اتظبط src بتاعه متأخر */
+  function initAudio() {
+    songList = songsNow();
+    if (!songList.length) return;
+    if (!audioEl) {
+      audioEl = new Audio();
+      audioEl.preload = 'auto';
+      audioEl.setAttribute('playsinline', '');
+      audioEl.addEventListener('ended', function () {
+        songIdx = (songIdx + 1) % songList.length;
+        audioEl.src = songList[songIdx].f;
+        audioEl.play().catch(function () {});
+      });
+    }
+    if (!audioEl.getAttribute('src')) audioEl.src = songList[0].f;
+    try { audioEl.load(); } catch (e) {}
+  }
+  initAudio();
+
+  /* لو المتصفح رفض يشغّل الصوت، بنوريه زرار الصوت بتاع المتصفح نفسه */
+  function showAudioFallback() {
+    var box = $('#audioFallback');
+    if (!box) return;
+    if (box.firstChild) { box.hidden = false; return; }
+    var list = songsNow();
+    var src = (list[songIdx] || list[0] || {}).f || '';
+    if (!src) return;
+    var a = document.createElement('audio');
+    a.controls = true; a.preload = 'auto'; a.setAttribute('playsinline', '');
+    a.src = src;
+    a.addEventListener('play', function () {
+      musicBtn.classList.add('is-on');
+      musicBtn.setAttribute('aria-pressed', 'true');
+      musicBtn.hidden = false;
+      var b = $('#voiceNext'); if (b) b.textContent = 'وقفي';
+    });
+    a.addEventListener('pause', function () {
+      musicBtn.classList.remove('is-on');
+      musicBtn.setAttribute('aria-pressed', 'false');
+      var b = $('#voiceNext'); if (b) b.textContent = 'كملي';
+    });
+    box.appendChild(a);
+    box.hidden = false;
+  }
+
   function startMusic() {
     if (vEl && !vEl.paused) vEl.pause();
     if (playSong()) {
