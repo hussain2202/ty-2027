@@ -1,0 +1,86 @@
+/* ═══════════════════════════════════════════════
+   راس السنة — عدّاد + نقط بتتكوّن
+   ═══════════════════════════════════════════════ */
+.cd-sec{padding-top:10px}
+.cd-card{text-align:center}
+.cd-clock{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0 16px;direction:ltr}
+.cd-bx{
+  border:1px solid var(--line);border-radius:16px;padding:13px 4px 10px;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.cd-bx b{
+  display:block;font-family:var(--disp);font-size:clamp(26px,8.6vw,38px);font-weight:500;
+  line-height:1.05;color:var(--gold-2);
+  font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1;
+  text-shadow:0 0 22px rgba(217,179,106,.22);
+}
+.cd-bx b.tick{animation:cdPop .5s cubic-bezier(.22,.68,.24,1)}
+@keyframes cdPop{0%{transform:translateY(-3px) scale(1.07);opacity:.55}100%{transform:none;opacity:1}}
+.cd-bx span{display:block;margin-top:5px;font-size:10.5px;color:var(--ink-3)}
+.cd-note{margin:0;font-size:13px;color:var(--ink-3);line-height:1.9}
+.cd-done{display:none;padding:4px 0 2px}
+.cd-card.is-done .cd-clock,.cd-card.is-done .cd-note{display:none}
+.cd-card.is-done .cd-done{display:block;animation:cdPop .8s cubic-bezier(.22,.68,.24,1)}
+.cd-big{font-family:var(--serif);font-size:27px;font-weight:700;color:var(--gold-2);line-height:1.6;margin:0 0 6px}
+.cd-sub{margin:0;font-size:13.5px;color:var(--ink-2)}
+
+.dotwrap{
+  position:relative;border-radius:var(--r);overflow:hidden;
+  border:1px solid var(--line);
+  background:radial-gradient(120% 130% at 50% 0%, rgba(120,22,42,.55) 0%, rgba(40,6,16,.72) 55%, rgba(14,3,8,.85) 100%);
+  box-shadow:0 22px 55px rgba(0,0,0,.45);
+  padding:14px 10px 6px;
+}
+.dotwrap canvas{display:block;width:100%;height:230px}
+.dot-cap{
+  margin:0 0 8px;text-align:center;font-size:12.5px;color:var(--ink-3);
+}
+@media (max-width:420px){
+  .dotwrap canvas{height:200px}
+  .cd-bx b{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  .cd-bx b.tick{animation:none}
+}
+
+/* ── الكلام اللي ورا صور تيان ── */
+.has-back{position:relative;overflow:hidden}
+.album.has-back{overflow:hidden;border-radius:var(--r)}
+.album.has-back > .ph{position:relative;z-index:1}
+.ph-back{
+  position:absolute;inset:0;z-index:0;pointer-events:none;
+  display:flex;flex-direction:column;justify-content:space-around;gap:16px;
+  padding:18px 8px;opacity:.20;
+}
+.ph-back span{
+  display:block;font-family:var(--serif);font-size:18.5px;line-height:1.75;
+  color:var(--gold-2);text-align:center;transform:rotate(-1.5deg);
+  text-shadow:0 0 24px rgba(217,179,106,.25);
+}
+.ph-back span:nth-child(2n){transform:rotate(1.7deg);opacity:.85}
+.ph-back span:nth-child(3n){transform:rotate(-.6deg);opacity:.7}
+#sAlbum > *:not(.ph-back){position:relative;z-index:1}
+@media (max-width:420px){.ph-back span{font-size:16px}}
+
+/* ── تظبيط الجواب: الظرف فوق، والكارت نضيف تحته ── */
+.letter{z-index:4;padding:22px 22px 20px;gap:11px}
+#envOv.opened .envelope{transform:translateY(-52px) scale(.88);opacity:.5;
+  transition:transform .9s cubic-bezier(.3,.9,.3,1),opacity .9s}
+#envOv.opened .letter{max-height:92vh}
+.letter p{font-size:13px;line-height:2.0;min-height:0;max-height:none;height:auto;overflow:visible;padding:2px 6px;flex:0 0 auto}
+#envOv.opened .letter{height:auto;overflow:visible}
+@media (max-width:420px){.letter{padding:18px 16px 16px}#envOv.opened .letter{max-height:88vh}.letter p{font-size:12.5px;line-height:1.95}}
+
+/* ── لافتة العداد ── */
+.cd-card .eyebrow{letter-spacing:.18em;direction:ltr;unicode-bidi:isolate}
+
+/* ── قفل الصفحة بقى كلمة سر واحدة ── */
+.lock-pass{max-width:none}
+.lock-pass .fld-pass{max-width:none;flex:1}
+.fld input{
+  width:100%;border:0;background:transparent;color:var(--ink);
+  font-family:var(--ar);font-size:17px;font-weight:700;text-align:center;
+  letter-spacing:.34em;outline:none;padding:2px 0 0;direction:ltr;
+}
+.fld input::placeholder{letter-spacing:.2em;color:var(--ink-3)}
