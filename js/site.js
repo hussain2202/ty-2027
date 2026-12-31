@@ -1492,7 +1492,9 @@
       /* صفوف تجربة قديمة اتسجلت وانا بختبر — مش ردود حقيقية */
       list = list.filter(function (it) {
         var tx = String(it.text || '');
-        return tx.indexOf('__probe') !== 0 && tx.indexOf('اختبار —') !== 0 && tx.indexOf('أمنية: اختبار') !== 0;
+        if (tx.indexOf('__probe') === 0 || tx.indexOf('اختبار —') === 0 || tx.indexOf('أمنية: اختبار') === 0) return false;
+        if (String(it.page || '').indexOf('localhost') >= 0) return false;
+        return true;
       });
       /* الأمنيات القديمة اللي اتكتبت على الجهاز ده ومش مرفوعة */
       var local = wishes().filter(function (w) {
