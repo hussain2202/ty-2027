@@ -1759,9 +1759,44 @@
       $('#endpointOk').hidden = false;
       setTimeout(function () { $('#endpointOk').hidden = true; }, 1800);
     });
+    var replyFilter = '';
+    var lastList = [];
+    var selfSlug = (function () {
+      try { return (location.pathname.split('/').filter(Boolean)[0] || '').toLowerCase(); } catch (e) { return ''; }
+    })();
+    function slugOf(page) {
+      var p = String(page || '');
+      if (!p) return '';
+      var s = '';
+      try { s = ((new URL(p)).pathname.split('/').filter(Boolean)[0] || '').toLowerCase(); } catch (e) {}
+      if (!s) s = p.replace(/^https?:\/\//, '').split('/')[0].toLowerCase();
+      /* اسم الريبو القديم لموقع تيان */
+      if (s === 'ty-8f2a6c34') s = 'ty-2027';
+      return s;
+    }
+    function paintSiteFilter(list) {
+      var fb = $('#replyFilter');
+      if (!fb) return;
+      fb.innerHTML = '';
+      var tags = {};
+      list.forEach(function (it) { var s = it.local ? '' : slugOf(it.page); if (s) tags[s] = 1; });
+      var keys = Object.keys(tags).sort();
+      if (keys.length < 2) { fb.hidden = true; return; }
+      fb.hidden = false;
+      function chip(label, val) {
+        var b = document.createElement('button'); b.type = 'button';
+        b.className = 'rf' + (replyFilter === val ? ' is-on' : '');
+        b.textContent = label;
+        b.addEventListener('click', function () { replyFilter = val; paintReplies(lastList); });
+        fb.appendChild(b);
+      }
+      chip('الكل', '');
+      keys.forEach(function (s) { chip(s + (s === selfSlug ? ' (ده)' : ''), s); });
+    }
     function paintReplies(list) {
       var box = $('#repliesList');
       list = list || [];
+      lastList = list.slice();
       /* صفوف تجربة قديمة اتسجلت وانا بختبر — مش ردود حقيقية */
       list = list.filter(function (it) {
         var tx = String(it.text || '');
@@ -1776,7 +1811,12 @@
       list = list.concat(local);
       if (!list.length) { box.innerHTML = '<p class="admin-note">مفيش ردود مسجلة لسه.</p>'; return; }
       box.innerHTML = '';
-      list.slice().reverse().forEach(function (it) {
+      paintSiteFilter(list);
+      var view = list.filter(function (it) {
+        return !replyFilter || (it.local ? '' : slugOf(it.page)) === replyFilter;
+      });
+      if (!view.length) { box.innerHTML = '<p class="admin-note">مفيش ردود من الموقع ده.</p>'; return; }
+      view.slice().reverse().forEach(function (it) {
         var d = document.createElement('div'); d.className = 'reply-row';
         var txt = it.text || '';
         var meta = null;
@@ -1793,6 +1833,10 @@
         k.textContent = isMedia ? (mKind === 'video' ? 'فيديو' : 'صوت') : (isWish ? 'أمنية' : 'رد');
         var t = document.createElement('p'); t.className = 'reply-txt';
         t.textContent = isMedia ? '' : (isWish ? txt.replace(/^أمنية:\s*/, '') : txt);
+        var sg = it.local ? '' : slugOf(it.page);
+        var sTag = document.createElement('span'); sTag.className = 'reply-site';
+        sTag.textContent = it.local ? 'على الجهاز ده' : (sg ? ('من ' + sg + (sg === selfSlug ? ' · الموقع ده' : '')) : 'من غير موقع');
+        d.appendChild(sTag);
         var m = document.createElement('span'); m.className = 'reply-when';
         try { m.textContent = new Date(it.ts).toLocaleString('ar-EG'); } catch (e) { m.textContent = it.ts || ''; }
         if (it.local) m.textContent += ' · على الجهاز ده';
